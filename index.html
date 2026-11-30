@@ -63,7 +63,6 @@
       line-height: 1.15;
     }
 
-    /* Тонкая полоска на 3 части без вида кнопок */
     .progress-track {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -222,12 +221,36 @@
       color: var(--busy-text);
     }
 
-    /* Сплошная таблица в 2 строки без отступов между ячейками */
+    .legend {
+      display: flex;
+      gap: 14px;
+      margin-top: 10px;
+      margin-bottom: 8px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border: 1px solid var(--line);
+      display: inline-block;
+    }
+
+    .dot.busy { background: var(--busy-bg); border-color: var(--busy-bg); }
+    .dot.sel { background: var(--accent); border-color: var(--accent); }
+
     .time-table {
       display: grid;
       grid-template-columns: repeat(6, 1fr);
       gap: 0;
-      margin-top: 10px;
       border-top: 1px solid var(--line);
       border-left: 1px solid var(--line);
       pointer-events: none;
@@ -276,31 +299,6 @@
       color: var(--accent-text);
     }
 
-    .legend {
-      display: flex;
-      gap: 14px;
-      margin-top: 8px;
-      font-size: 11px;
-      color: var(--muted);
-    }
-
-    .legend span {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      white-space: nowrap;
-    }
-
-    .dot {
-      width: 10px;
-      height: 10px;
-      border: 1px solid var(--line);
-      display: inline-block;
-    }
-
-    .dot.busy { background: var(--busy-bg); border-color: var(--busy-bg); }
-    .dot.sel { background: var(--accent); border-color: var(--accent); }
-
     .price-preview {
       margin-top: 12px;
       padding: 10px 12px;
@@ -327,7 +325,7 @@
     .hint-note {
       margin-top: 7px;
       font-size: 11px;
-      line-height: 1.4;
+      line-height: 1.45;
       color: var(--muted);
     }
 
@@ -449,19 +447,20 @@
           </div>
         </div>
 
-        <div class="time-table" id="timeTable"></div>
         <div class="legend">
           <span><i class="dot"></i> Вільно</span>
           <span><i class="dot busy"></i> Зайнято</span>
           <span><i class="dot sel"></i> Обрано</span>
         </div>
+        <div class="time-table" id="timeTable"></div>
 
         <div class="price-preview" id="pricePreview">
-          <span class="rate-compact" id="rateDetails">1–2г · 1 100грн/г</span>
+          <span class="rate-compact" id="rateDetails">1–2 год — 1 100 грн/год</span>
           <span class="amount" id="totalAmountPreview">1 100 грн</span>
         </div>
         <div class="hint-note">
-          1–2г: 1 100грн/г · 3–4г: 1 000грн/г · 5+г: 900грн/г · +30% до 09:00/після 21:00.
+          1–2 год — 1 100 грн/год · 3–4 год — 1 000 грн/год · 5+ год — 900 грн/год<br>
+          +30% до 09:00 та після 21:00.
         </div>
       </div>
 
@@ -600,9 +599,9 @@
     }
 
     function getTierLabelCompact(hours) {
-      if (hours >= 5) return "5+г · 900грн/г";
-      if (hours >= 3) return "3–4г · 1 000грн/г";
-      return "1–2г · 1 100грн/г";
+      if (hours >= 5) return "5+ год — 900 грн/год";
+      if (hours >= 3) return "3–4 год — 1 000 грн/год";
+      return "1–2 год — 1 100 грн/год";
     }
 
     function calculatePricing(hours) {
@@ -696,7 +695,7 @@
 
     function parseTimeToFloat(str) {
       const s = String(str || "").trim();
-      const match = s.match(/^(\d{1,2}):(\d{2})$/);
+      const match = s.match(/^(\d{1,2}):(\d{2})\$/);
       if (!match) return null;
       return Number(match[1]) + (Number(match[2]) >= 30 ? 0.5 : 0);
     }
@@ -743,7 +742,7 @@
       if (data && Array.isArray(data.busySlots)) {
         for (let i = 0; i < data.busySlots.length; i++) {
           const str = String(data.busySlots[i]).trim();
-          const rangeMatch = str.match(/^(\d{1,2}):(\d{2})\s*[-–—]\s*(\d{1,2}):(\d{2})$/);
+          const rangeMatch = str.match(/^(\d{1,2}):(\d{2})\s*[-–—]\s*(\d{1,2}):(\d{2})\$/);
           if (rangeMatch) {
             const startF = Number(rangeMatch[1]) + (Number(rangeMatch[2]) >= 30 ? 0.5 : 0);
             const endF = Number(rangeMatch[3]) + (Number(rangeMatch[4]) >= 30 ? 0.5 : 0);
@@ -826,309 +825,4 @@
         if (val - startVal >= MIN_BOOKING_HOURS - 0.001) {
           const opt = document.createElement("option");
           opt.value = String(val);
-          opt.textContent = formatTimeFromFloat(val) + " (" + (val - startVal) + " год)";
-          endSelect.appendChild(opt);
-        }
-      }
-
-      if (endSelect.options.length > 0) {
-        endSelect.value = endSelect.options[0].value;
-      }
-
-      renderTimeTable(Number(startSelect.value), Number(endSelect.value));
-      updateStep1PricePreview();
-    }
-
-    function getResolvedTimeRange() {
-      let startVal = Number(startSelect.value);
-      let endVal = Number(endSelect.value);
-
-      if (Number.isNaN(startVal) || startSelect.value === "") {
-        for (let t = OPEN_HOUR; t <= CLOSE_HOUR - MIN_BOOKING_HOURS + 0.001; t += STEP_HOURS) {
-          const val = Number(t.toFixed(1));
-          if (canBookFrom(val)) {
-            startVal = val;
-            break;
-          }
-        }
-      }
-
-      if (Number.isNaN(endVal) || endSelect.value === "" || endVal - startVal < MIN_BOOKING_HOURS - 0.001) {
-        if (!Number.isNaN(startVal)) {
-          const nextSlot = Number((startVal + MIN_BOOKING_HOURS).toFixed(1));
-          endVal = nextSlot <= CLOSE_HOUR ? nextSlot : CLOSE_HOUR;
-        }
-      }
-
-      return { startVal: startVal, endVal: endVal };
-    }
-
-    function renderTimeTable(startVal, endVal) {
-      timeTableEl.innerHTML = "";
-      const hasSel = startVal !== null && endVal !== null && !Number.isNaN(startVal) && !Number.isNaN(endVal) && endVal > startVal;
-
-      for (let h = OPEN_HOUR; h < CLOSE_HOUR; h++) {
-        const leftSlot = h;
-        const rightSlot = h + 0.5;
-
-        const leftBusy = isHalfHourBusy(leftSlot);
-        const rightBusy = isHalfHourBusy(rightSlot);
-
-        const leftSel = hasSel && !leftBusy && leftSlot >= startVal - 0.001 && leftSlot < endVal - 0.001;
-        const rightSel = hasSel && !rightBusy && rightSlot >= startVal - 0.001 && rightSlot < endVal - 0.001;
-
-        const cell = document.createElement("div");
-        cell.className = "slot-cell";
-
-        if (leftBusy && rightBusy) cell.classList.add("full-busy");
-        else if (leftSel && rightSel) cell.classList.add("full-selected");
-
-        const leftHalf = document.createElement("span");
-        leftHalf.className = "slot-half left";
-        if (leftBusy) leftHalf.classList.add("busy");
-        else if (leftSel) leftHalf.classList.add("selected");
-
-        const rightHalf = document.createElement("span");
-        rightHalf.className = "slot-half right";
-        if (rightBusy) rightHalf.classList.add("busy");
-        else if (rightSel) rightHalf.classList.add("selected");
-
-        const txt = document.createElement("span");
-        txt.className = "slot-text";
-        txt.textContent = String(h).padStart(2, "0") + ":00";
-
-        cell.appendChild(leftHalf);
-        cell.appendChild(rightHalf);
-        cell.appendChild(txt);
-        timeTableEl.appendChild(cell);
-      }
-    }
-
-    async function loadAvailability() {
-      const dateVal = ensureDateValue();
-      if (!dateVal) return;
-
-      status1.textContent = "Перевіряємо розклад...";
-      try {
-        const res = await fetch(AVAILABILITY_URL, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({
-            action: "check_availability",
-            date: dateVal,
-            hall: selectedHall,
-            hall_title: selectedHallTitle
-          })
-        });
-
-        if (res.ok) {
-          const text = await res.text();
-          try {
-            const data = JSON.parse(text);
-            busyHalfHours = normalizeBusySlots(data);
-          } catch (_) {
-            busyHalfHours = [];
-          }
-          status1.textContent = "";
-        } else {
-          busyHalfHours = [];
-          status1.textContent = "Не вдалося завантажити розклад.";
-        }
-      } catch (_) {
-        busyHalfHours = [];
-        status1.textContent = "";
-      }
-
-      populateStartHours();
-    }
-
-    document.querySelectorAll(".hall-btn").forEach(function(btn) {
-      btn.addEventListener("click", function() {
-        document.querySelectorAll(".hall-btn").forEach(function(b) { b.classList.remove("active"); });
-        btn.classList.add("active");
-        selectedHall = btn.dataset.hall;
-        selectedHallTitle = btn.dataset.hallTitle;
-        loadAvailability();
-      });
-    });
-
-    dateInput.value = getLocalToday();
-    dateInput.min = getLocalToday();
-    dateInput.addEventListener("change", loadAvailability);
-
-    startSelect.addEventListener("change", function() {
-      populateEndHours(Number(startSelect.value));
-    });
-
-    endSelect.addEventListener("change", function() {
-      renderTimeTable(Number(startSelect.value), Number(endSelect.value));
-      updateStep1PricePreview();
-    });
-
-    guestsCountInput.addEventListener("input", renderStep2Summary);
-    discountSelect.addEventListener("change", renderStep2Summary);
-
-    toStep2Btn.addEventListener("click", function() {
-      const dateVal = ensureDateValue();
-      const range = getResolvedTimeRange();
-      const startVal = range.startVal;
-      const endVal = range.endVal;
-
-      if (!dateVal || Number.isNaN(startVal) || Number.isNaN(endVal) || endVal - startVal < MIN_BOOKING_HOURS - 0.001) {
-        status1.textContent = "Мінімальний час бронювання — 1 година.";
-        return;
-      }
-
-      renderStep2Summary();
-      setActiveStep(2);
-    });
-
-    backToStep1Btn.addEventListener("click", function() {
-      setActiveStep(1);
-    });
-
-    toStep3Btn.addEventListener("click", function() {
-      renderStep2Summary();
-      setActiveStep(3);
-      status3.textContent = "";
-    });
-
-    backToStep2Btn.addEventListener("click", function() {
-      setActiveStep(2);
-    });
-
-    sharePhoneBtn.addEventListener("click", function() {
-      if (tg && typeof tg.requestContact === "function") {
-        tg.requestContact(function(shared, eventData) {
-          const phone = eventData && eventData.responseUnsafe && eventData.responseUnsafe.contact
-            ? eventData.responseUnsafe.contact.phone_number
-            : null;
-          if (shared && phone) {
-            clientPhoneInput.value = phone.startsWith("+") ? phone : "+" + phone;
-            status3.textContent = "Номер отримано з Telegram.";
-          } else {
-            status3.textContent = "Якщо номер не підставився, введіть вручну.";
-          }
-        });
-      } else {
-        status3.textContent = "Введіть номер телефону вручну у полі вище.";
-      }
-    });
-
-    function buildMonobankPaymentUrl(amountUah, commentText) {
-      const url = new URL(MONOBANK_JAR_URL);
-      url.searchParams.set("a", String(Math.round(amountUah)));
-      url.searchParams.set("t", commentText);
-      return url.toString();
-    }
-
-    payBtn.addEventListener("click", async function() {
-      const nameVal = clientNameInput.value.trim();
-      const phoneVal = clientPhoneInput.value.trim();
-      const dateVal = ensureDateValue();
-      const range = getResolvedTimeRange();
-      const startVal = range.startVal;
-      const endVal = range.endVal;
-
-      if (!nameVal) {
-        status3.textContent = "Вкажіть ваше ім'я.";
-        return;
-      }
-      if (!phoneVal) {
-        status3.textContent = "Вкажіть номер телефону або поділіться ним.";
-        return;
-      }
-      if (!dateVal || Number.isNaN(startVal) || Number.isNaN(endVal) || endVal - startVal < MIN_BOOKING_HOURS - 0.001) {
-        status3.textContent = "Мінімальний час бронювання — 1 година.";
-        return;
-      }
-
-      const hours = endVal - startVal;
-      const pricing = calculatePricing(hours);
-
-      payBtn.disabled = true;
-      status3.textContent = "Створюємо бронювання та відкриваємо оплату...";
-
-      const tgUser = tg && tg.initDataUnsafe ? tg.initDataUnsafe.user : null;
-
-      const payload = {
-        action: "create_booking",
-        hall: selectedHall,
-        hall_title: selectedHallTitle,
-        date: dateVal,
-        start_time: formatTimeFromFloat(startVal),
-        end_time: formatTimeFromFloat(endVal),
-        hours: hours,
-        guests: pricing.guests,
-        discount_label: pricing.discountLabel,
-        discount_percent: pricing.appliedPercent,
-        total_price: pricing.total,
-        client_name: nameVal,
-        client_phone: phoneVal,
-        tg_user_id: tgUser ? tgUser.id : null,
-        tg_username: tgUser ? tgUser.username : null
-      };
-
-      try {
-        const calRes = await fetch(AVAILABILITY_URL, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify(payload)
-        });
-
-        let calData = null;
-        if (calRes.ok) {
-          const calText = await calRes.text();
-          try {
-            calData = JSON.parse(calText);
-          } catch (_) {}
-        }
-
-        if (calData && calData.ok === false) {
-          status3.textContent = "Помилка запису в календар: " + (calData.error || "перевірте налаштування скрипта");
-          payBtn.disabled = false;
-          return;
-        }
-
-        const paymentComment = "RAYS " + selectedHallTitle + " " + dateVal + " " + formatTimeFromFloat(startVal) + "-" + formatTimeFromFloat(endVal) + " (" + nameVal + ")";
-        let paymentUrl = buildMonobankPaymentUrl(pricing.total, paymentComment);
-
-        if (MAKE_BOOKING_URL) {
-          try {
-            const mkRes = await fetch(MAKE_BOOKING_URL, {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify(payload)
-            });
-            if (mkRes.ok) {
-              const mkText = await mkRes.text();
-              try {
-                const mkData = JSON.parse(mkText);
-                if (mkData.payment_url) paymentUrl = mkData.payment_url;
-              } catch (_) {}
-            }
-          } catch (_) {}
-        }
-
-        await loadAvailability();
-
-        status3.textContent = "Бронювання створено! До сплати: " + formatMoney(pricing.total) + ". Переходимо до Monobank...";
-
-        if (tg && typeof tg.openLink === "function") {
-          tg.openLink(paymentUrl);
-        } else {
-          window.location.href = paymentUrl;
-        }
-      } catch (_) {
-        status3.textContent = "Помилка з'єднання. Спробуйте ще раз.";
-        payBtn.disabled = false;
-      }
-    });
-
-    initImages();
-    autofillTelegramUser();
-    populateStartHours();
-    loadAvailability();
-  </script>
-</body>
-</html>
+          opt.textContent = formatTimeFromFloat(val) + " (" + (val - startVal) +
