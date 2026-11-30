@@ -32,7 +32,7 @@
 
     body {
       margin: 0;
-      padding: 24px 18px 40px;
+      padding: 20px 14px 36px;
       background: var(--bg);
       color: var(--text);
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
@@ -51,21 +51,52 @@
       letter-spacing: 0.08em;
       text-transform: uppercase;
       color: var(--muted);
-      margin-bottom: 6px;
+      margin-bottom: 4px;
     }
 
     h1 {
-      font-size: 28px;
+      font-size: 26px;
       font-weight: 400;
       letter-spacing: 0.02em;
       text-transform: uppercase;
-      margin: 0 0 20px;
+      margin: 0 0 14px;
       line-height: 1.15;
+    }
+
+    .steps-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border: 1px solid var(--line);
+      margin-bottom: 14px;
+      background: transparent;
+    }
+
+    .step-tab {
+      padding: 8px 6px;
+      text-align: center;
+      font-size: 10px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--muted);
+      border-right: 1px solid var(--line);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .step-tab:last-child {
+      border-right: none;
+    }
+
+    .step-tab.active {
+      background: var(--accent);
+      color: var(--accent-text);
+      font-weight: 400;
     }
 
     .section {
       border-top: 1px solid var(--line);
-      padding: 18px 0;
+      padding: 16px 0;
       min-width: 0;
     }
 
@@ -75,7 +106,7 @@
       letter-spacing: 0.08em;
       text-transform: uppercase;
       color: var(--muted);
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
 
     .halls {
@@ -100,7 +131,7 @@
 
     .hall-thumb {
       width: 100%;
-      height: 105px;
+      height: 100px;
       object-fit: cover;
       display: block;
       border-bottom: 1px solid var(--line);
@@ -108,7 +139,7 @@
     }
 
     .hall-meta {
-      padding: 12px;
+      padding: 10px 12px;
     }
 
     .hall-num {
@@ -117,12 +148,12 @@
       letter-spacing: 0.08em;
       text-transform: uppercase;
       opacity: 0.7;
-      margin-bottom: 4px;
+      margin-bottom: 3px;
     }
 
     .hall-name {
       display: block;
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 400;
       letter-spacing: 0.03em;
       text-transform: uppercase;
@@ -146,10 +177,10 @@
       width: 100%;
       max-width: 100%;
       min-width: 0;
-      height: 46px;
-      padding: 0 12px;
+      height: 44px;
+      padding: 0 10px;
       font-family: inherit;
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 400;
       color: var(--text);
       background: transparent;
@@ -160,13 +191,13 @@
     input[type="date"] {
       -webkit-appearance: none;
       appearance: none;
-      line-height: 44px;
+      line-height: 42px;
     }
 
     select {
       appearance: none;
       -webkit-appearance: none;
-      padding-right: 34px;
+      padding-right: 28px;
     }
 
     .select-wrap {
@@ -177,10 +208,10 @@
     .select-wrap::after {
       content: "↓";
       position: absolute;
-      right: 12px;
+      right: 10px;
       top: 50%;
       transform: translateY(-50%);
-      font-size: 13px;
+      font-size: 12px;
       pointer-events: none;
       color: var(--text);
     }
@@ -201,72 +232,68 @@
       color: var(--busy-text);
     }
 
-    .timeline {
-      display: grid;
-      grid-template-columns: repeat(6, 1fr);
-      gap: 4px;
-      margin-top: 12px;
-    }
-
-    .slot-pill {
+    /* Единая плашка-линейка с делениями, без кликабельных квадратиков */
+    .time-strip {
       position: relative;
-      border: 1px solid var(--line);
-      height: 30px;
       display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 11px;
-      color: var(--text);
+      width: 100%;
+      height: 28px;
+      border: 1px solid var(--line);
+      margin-top: 10px;
       background: transparent;
-      overflow: hidden;
+      pointer-events: none;
       user-select: none;
     }
 
-    .slot-half {
+    .strip-hour {
+      position: relative;
+      flex: 1 1 0;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      color: var(--text);
+      border-right: 1px solid var(--line);
+      overflow: hidden;
+    }
+
+    .strip-hour:last-child {
+      border-right: none;
+    }
+
+    .strip-half {
       position: absolute;
       top: 0;
       bottom: 0;
       width: 50%;
       z-index: 1;
-      pointer-events: none;
     }
 
-    .slot-half.left { left: 0; }
-    .slot-half.right { right: 0; }
-    .slot-half.busy { background: var(--busy-bg); }
-    .slot-half.selected { background: var(--accent); }
+    .strip-half.left { left: 0; }
+    .strip-half.right { right: 0; }
+    .strip-half.busy { background: var(--busy-bg); }
+    .strip-half.selected { background: var(--accent); }
 
-    .slot-label {
+    .strip-text {
       position: relative;
       z-index: 2;
-      pointer-events: none;
+      line-height: 1;
     }
 
-    .slot-label-selected-clip {
-      position: absolute;
-      inset: 0;
-      z-index: 3;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--accent-text);
-      pointer-events: none;
-      clip-path: inset(0 100% 0 0);
-    }
-
-    .slot-pill.full-busy .slot-label {
+    .strip-hour.full-busy .strip-text {
       color: var(--busy-text);
       text-decoration: line-through;
     }
 
-    .slot-pill.full-selected .slot-label-selected-clip { clip-path: inset(0 0 0 0); }
-    .slot-pill.half-left-selected .slot-label-selected-clip { clip-path: inset(0 50% 0 0); }
-    .slot-pill.half-right-selected .slot-label-selected-clip { clip-path: inset(0 0 0 50%); }
+    .strip-hour.full-selected .strip-text {
+      color: var(--accent-text);
+    }
 
     .legend {
       display: flex;
-      gap: 16px;
-      margin-top: 10px;
+      gap: 14px;
+      margin-top: 8px;
       font-size: 11px;
       color: var(--muted);
     }
@@ -274,7 +301,8 @@
     .legend span {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
+      white-space: nowrap;
     }
 
     .dot {
@@ -288,30 +316,38 @@
     .dot.sel { background: var(--accent); border-color: var(--accent); }
 
     .price-preview {
-      margin-top: 14px;
-      padding: 12px 14px;
+      margin-top: 12px;
+      padding: 10px 12px;
       border: 1px solid var(--line);
       display: flex;
       justify-content: space-between;
-      align-items: baseline;
-      font-size: 13px;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .price-preview .rate-compact {
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .price-preview .amount {
-      font-size: 18px;
+      font-size: 15px;
       font-weight: 400;
+      flex-shrink: 0;
     }
 
     .hint-note {
-      margin-top: 8px;
+      margin-top: 7px;
       font-size: 11px;
-      line-height: 1.45;
+      line-height: 1.4;
       color: var(--muted);
     }
 
     .btn-primary {
       width: 100%;
-      height: 50px;
+      height: 48px;
       margin-top: 8px;
       background: var(--accent);
       color: var(--accent-text);
@@ -326,7 +362,7 @@
 
     .btn-secondary {
       width: 100%;
-      height: 44px;
+      height: 42px;
       margin-top: 8px;
       background: transparent;
       color: var(--text);
@@ -345,20 +381,20 @@
     }
 
     .field-group {
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
     .summary-box {
       border: 1px solid var(--line);
-      padding: 14px;
-      margin-bottom: 16px;
+      padding: 12px;
+      margin-bottom: 14px;
       font-size: 13px;
-      line-height: 1.55;
+      line-height: 1.5;
     }
 
     .summary-total {
-      margin-top: 10px;
-      padding-top: 10px;
+      margin-top: 8px;
+      padding-top: 8px;
       border-top: 1px solid var(--line);
       font-size: 15px;
       font-weight: 400;
@@ -370,11 +406,11 @@
     .step.active { display: block; }
 
     .status {
-      margin-top: 12px;
-      font-size: 13px;
+      margin-top: 10px;
+      font-size: 12px;
       line-height: 1.45;
       color: var(--text);
-      min-height: 20px;
+      min-height: 18px;
     }
   </style>
 </head>
@@ -382,6 +418,12 @@
   <div class="container">
     <div class="eyebrow">RAYS PHOTO STUDIO</div>
     <h1>Бронювання залу</h1>
+
+    <div class="steps-bar" id="stepsBar">
+      <div class="step-tab active" data-step-tab="1">1. Зал і час</div>
+      <div class="step-tab" data-step-tab="2">2. Умови</div>
+      <div class="step-tab" data-step-tab="3">3. Оплата</div>
+    </div>
 
     <div id="step1" class="step active">
       <div class="section">
@@ -411,36 +453,29 @@
       </div>
 
       <div class="section">
-        <span class="label">Час оренди (09:00 — 21:00, мін. 1 год)</span>
+        <span class="label">Час оренди (09:00–21:00, мін. 1 год)</span>
         <div class="time-grid">
-          <div>
-            <label class="label" for="startSelect">З</label>
-            <div class="select-wrap">
-              <select id="startSelect"></select>
-            </div>
+          <div class="select-wrap">
+            <select id="startSelect" aria-label="Час початку"></select>
           </div>
-          <div>
-            <label class="label" for="endSelect">До</label>
-            <div class="select-wrap">
-              <select id="endSelect"></select>
-            </div>
+          <div class="select-wrap">
+            <select id="endSelect" aria-label="Час завершення"></select>
           </div>
         </div>
 
-        <div class="timeline" id="timeline"></div>
+        <div class="time-strip" id="timeStrip"></div>
         <div class="legend">
           <span><i class="dot"></i> Вільно</span>
-          <span><i class="dot busy"></i> Заброньовано</span>
+          <span><i class="dot busy"></i> Зайнято</span>
           <span><i class="dot sel"></i> Обрано</span>
         </div>
 
         <div class="price-preview" id="pricePreview">
-          <span id="rateDetails">1–2 год · 1 100 грн/год</span>
-          <span class="amount" id="totalAmountPreview">1 100 грн</span>
+          <span class="rate-compact" id="rateDetails">1–2г · 1000грн/г</span>
+          <span class="amount" id="totalAmountPreview">1 000 грн</span>
         </div>
         <div class="hint-note">
-          1–2 год — 1 100 грн/год · 3–4 год — 1 000 грн/год · 5+ год — 900 грн/год.<br>
-          Доплата 30% за вечірній час після 21:00 та ранковий до 09:00.
+          1–4г: 1000грн/г · 5+г: 900грн/г · +30% до 09:00/після 21:00.
         </div>
       </div>
 
@@ -450,30 +485,40 @@
 
     <div id="step2" class="step">
       <div class="section">
-        <button type="button" class="btn-secondary" id="backBtn" style="margin-top:0; margin-bottom:14px;">← Змінити час або зал</button>
+        <button type="button" class="btn-secondary" id="backToStep1Btn" style="margin-top:0; margin-bottom:14px;">← Крок 1: Зал і час</button>
 
         <div class="field-group">
-          <label class="label" for="guestsCount">Кількість відвідувачів (до 5 осіб — без доплати)</label>
+          <label class="label" for="guestsCount">Відвідувачів (до 5 осіб — без доплати)</label>
           <input type="number" id="guestsCount" min="1" max="30" value="2" />
-          <div class="hint-note">Доплата +100 грн/год за кожного відвідувача починаючи з 6-го.</div>
+          <div class="hint-note">+100 грн/год за кожного відвідувача починаючи з 6-го.</div>
         </div>
 
         <div class="field-group">
-          <label class="label" for="discountSelect">Програма лояльності / знижка</label>
+          <label class="label" for="discountSelect">Знижка / програма лояльності</label>
           <div class="select-wrap">
             <select id="discountSelect">
               <option value="none" data-percent="0" data-min-hours="1">Без знижки</option>
-              <option value="loyalty_10" data-percent="10" data-min-hours="2">Постійний клієнт (6–9 год) — 10% (від 2 год)</option>
-              <option value="loyalty_15" data-percent="15" data-min-hours="2">Постійний клієнт (10–15 год) — 15% (від 2 год)</option>
-              <option value="loyalty_20" data-percent="20" data-min-hours="2">Постійний клієнт (16+ год) — 20% (від 2 год)</option>
-              <option value="ubd_20" data-percent="20" data-min-hours="1">Учасник бойових дій (УБД) — 20% (за посвідченням)</option>
+              <option value="loyalty_10" data-percent="10" data-min-hours="2">Постійний (6–9г) — 10% (від 2г)</option>
+              <option value="loyalty_15" data-percent="15" data-min-hours="2">Постійний (10–15г) — 15% (від 2г)</option>
+              <option value="loyalty_20" data-percent="20" data-min-hours="2">Постійний (16+г) — 20% (від 2г)</option>
+              <option value="ubd_20" data-percent="20" data-min-hours="1">УБД — 20% (за посвідченням)</option>
               <option value="bday_20" data-percent="20" data-min-hours="1">День народження — 20% (за документом)</option>
             </select>
           </div>
           <div class="hint-note" id="discountNote"></div>
         </div>
 
-        <div class="summary-box" id="summaryBox"></div>
+        <div class="summary-box" id="summaryBoxStep2"></div>
+
+        <button type="button" class="btn-primary" id="toStep3Btn">Далі до контакти та оплати</button>
+      </div>
+    </div>
+
+    <div id="step3" class="step">
+      <div class="section">
+        <button type="button" class="btn-secondary" id="backToStep2Btn" style="margin-top:0; margin-bottom:14px;">← Крок 2: Умови</button>
+
+        <div class="summary-box" id="summaryBoxStep3"></div>
 
         <div class="field-group">
           <label class="label" for="clientName">Ім'я</label>
@@ -487,7 +532,7 @@
         </div>
 
         <button type="button" class="btn-primary" id="payBtn">Перейти до оплати</button>
-        <div class="status" id="status2"></div>
+        <div class="status" id="status3"></div>
       </div>
     </div>
   </div>
@@ -512,28 +557,43 @@
     let selectedHallTitle = "Зал 1 — Циклорама";
     let busyHalfHours = [];
 
+    const stepTabs = document.querySelectorAll(".step-tab");
     const imgCyclorama = document.getElementById("imgCyclorama");
     const imgInterior = document.getElementById("imgInterior");
     const dateInput = document.getElementById("bookingDate");
     const startSelect = document.getElementById("startSelect");
     const endSelect = document.getElementById("endSelect");
-    const timelineEl = document.getElementById("timeline");
+    const timeStripEl = document.getElementById("timeStrip");
     const rateDetailsEl = document.getElementById("rateDetails");
     const totalAmountPreviewEl = document.getElementById("totalAmountPreview");
     const status1 = document.getElementById("status1");
-    const status2 = document.getElementById("status2");
+    const status3 = document.getElementById("status3");
     const toStep2Btn = document.getElementById("toStep2Btn");
+    const toStep3Btn = document.getElementById("toStep3Btn");
+    const backToStep1Btn = document.getElementById("backToStep1Btn");
+    const backToStep2Btn = document.getElementById("backToStep2Btn");
     const step1El = document.getElementById("step1");
     const step2El = document.getElementById("step2");
-    const backBtn = document.getElementById("backBtn");
+    const step3El = document.getElementById("step3");
     const guestsCountInput = document.getElementById("guestsCount");
     const discountSelect = document.getElementById("discountSelect");
     const discountNoteEl = document.getElementById("discountNote");
-    const summaryBox = document.getElementById("summaryBox");
+    const summaryBoxStep2 = document.getElementById("summaryBoxStep2");
+    const summaryBoxStep3 = document.getElementById("summaryBoxStep3");
     const clientNameInput = document.getElementById("clientName");
     const clientPhoneInput = document.getElementById("clientPhone");
     const sharePhoneBtn = document.getElementById("sharePhoneBtn");
     const payBtn = document.getElementById("payBtn");
+
+    function setActiveStep(stepNum) {
+      step1El.classList.toggle("active", stepNum === 1);
+      step2El.classList.toggle("active", stepNum === 2);
+      step3El.classList.toggle("active", stepNum === 3);
+
+      stepTabs.forEach(function(tab) {
+        tab.classList.toggle("active", Number(tab.dataset.stepTab) === stepNum);
+      });
+    }
 
     function initImages() {
       if (CYCLORAMA_IMG) imgCyclorama.src = CYCLORAMA_IMG;
@@ -549,8 +609,13 @@
 
     function getBaseHourlyRate(hours) {
       if (hours >= 5) return 900;
-      if (hours >= 3) return 1000;
-      return 1100;
+      return 1000;
+    }
+
+    function getTierLabelCompact(hours) {
+      if (hours >= 5) return "5+г · 900грн/г";
+      if (hours >= 3) return "3–4г · 1000грн/г";
+      return "1–2г · 1000грн/г";
     }
 
     function calculatePricing(hours) {
@@ -574,7 +639,7 @@
         if (h >= minHoursForDiscount) {
           appliedPercent = rawDiscountPercent;
         } else {
-          discountWarning = "Ця знижка діє при бронюванні від " + minHoursForDiscount + " год.";
+          discountWarning = "Знижка діє від " + minHoursForDiscount + " год.";
         }
       }
 
@@ -602,7 +667,7 @@
         ? (range.endVal - range.startVal)
         : 1;
       const rate = getBaseHourlyRate(hours);
-      rateDetailsEl.textContent = hours + " год · " + formatMoney(rate) + "/год";
+      rateDetailsEl.textContent = getTierLabelCompact(hours);
       totalAmountPreviewEl.textContent = formatMoney(rate * hours);
     }
 
@@ -616,22 +681,21 @@
 
       let html =
         "<div><strong>" + selectedHallTitle + "</strong></div>" +
-        "<div>Дата: " + dateVal + "</div>" +
-        "<div>Час: " + formatTimeFromFloat(range.startVal) + " — " + formatTimeFromFloat(range.endVal) + " (" + hours + " год.)</div>" +
-        "<div>Базовий тариф: " + formatMoney(price.baseRate) + "/год × " + hours + " год. = " + formatMoney(price.baseCost) + "</div>";
+        "<div>Дата: " + dateVal + " · " + formatTimeFromFloat(range.startVal) + "–" + formatTimeFromFloat(range.endVal) + " (" + hours + "г)</div>" +
+        "<div>Тариф: " + formatMoney(price.baseRate) + "/г × " + hours + "г = " + formatMoney(price.baseCost) + "</div>";
 
       if (price.extraGuests > 0) {
-        html += "<div>Доплата за гостей (" + price.guests + " осіб, +" + price.extraGuests + " понад 5): +" + formatMoney(price.extraGuestsCost) + "</div>";
+        html += "<div>Гості (" + price.guests + ", +" + price.extraGuests + " понад 5): +" + formatMoney(price.extraGuestsCost) + "</div>";
       }
 
       if (price.appliedPercent > 0) {
         html += "<div>Знижка (" + price.appliedPercent + "%): −" + formatMoney(price.discountAmount) + "</div>";
       }
 
-      html +=
-        "<div class='summary-total'><span>До сплати:</span><strong>" + formatMoney(price.total) + "</strong></div>";
+      html += "<div class='summary-total'><span>До сплати:</span><strong>" + formatMoney(price.total) + "</strong></div>";
 
-      summaryBox.innerHTML = html;
+      summaryBoxStep2.innerHTML = html;
+      summaryBoxStep3.innerHTML = html;
       payBtn.textContent = "Перейти до оплати · " + formatMoney(price.total);
     }
 
@@ -748,7 +812,7 @@
         startSelect.innerHTML = '<option value="">Немає вільного часу</option>';
         endSelect.innerHTML = '<option value="">—</option>';
         toStep2Btn.disabled = true;
-        renderTimeline(null, null);
+        renderTimeStrip(null, null);
         updateStep1PricePreview();
         return;
       }
@@ -784,7 +848,7 @@
         endSelect.value = endSelect.options[0].value;
       }
 
-      renderTimeline(Number(startSelect.value), Number(endSelect.value));
+      renderTimeStrip(Number(startSelect.value), Number(endSelect.value));
       updateStep1PricePreview();
     }
 
@@ -812,8 +876,8 @@
       return { startVal: startVal, endVal: endVal };
     }
 
-    function renderTimeline(startVal, endVal) {
-      timelineEl.innerHTML = "";
+    function renderTimeStrip(startVal, endVal) {
+      timeStripEl.innerHTML = "";
       const hasSel = startVal !== null && endVal !== null && !Number.isNaN(startVal) && !Number.isNaN(endVal) && endVal > startVal;
 
       for (let h = OPEN_HOUR; h < CLOSE_HOUR; h++) {
@@ -826,39 +890,30 @@
         const leftSel = hasSel && !leftBusy && leftSlot >= startVal - 0.001 && leftSlot < endVal - 0.001;
         const rightSel = hasSel && !rightBusy && rightSlot >= startVal - 0.001 && rightSlot < endVal - 0.001;
 
-        const pill = document.createElement("div");
-        pill.className = "slot-pill";
+        const cell = document.createElement("div");
+        cell.className = "strip-hour";
 
-        if (leftBusy && rightBusy) pill.classList.add("full-busy");
-        else if (leftSel && rightSel) pill.classList.add("full-selected");
-        else if (leftSel) pill.classList.add("half-left-selected");
-        else if (rightSel) pill.classList.add("half-right-selected");
+        if (leftBusy && rightBusy) cell.classList.add("full-busy");
+        else if (leftSel && rightSel) cell.classList.add("full-selected");
 
         const leftHalf = document.createElement("span");
-        leftHalf.className = "slot-half left";
+        leftHalf.className = "strip-half left";
         if (leftBusy) leftHalf.classList.add("busy");
         else if (leftSel) leftHalf.classList.add("selected");
 
         const rightHalf = document.createElement("span");
-        rightHalf.className = "slot-half right";
+        rightHalf.className = "strip-half right";
         if (rightBusy) rightHalf.classList.add("busy");
         else if (rightSel) rightHalf.classList.add("selected");
 
-        const timeText = formatTimeFromFloat(h);
+        const txt = document.createElement("span");
+        txt.className = "strip-text";
+        txt.textContent = String(h);
 
-        const label = document.createElement("span");
-        label.className = "slot-label";
-        label.textContent = timeText;
-
-        const selectedLabelClip = document.createElement("span");
-        selectedLabelClip.className = "slot-label-selected-clip";
-        selectedLabelClip.textContent = timeText;
-
-        pill.appendChild(leftHalf);
-        pill.appendChild(rightHalf);
-        pill.appendChild(label);
-        pill.appendChild(selectedLabelClip);
-        timelineEl.appendChild(pill);
+        cell.appendChild(leftHalf);
+        cell.appendChild(rightHalf);
+        cell.appendChild(txt);
+        timeStripEl.appendChild(cell);
       }
     }
 
@@ -890,7 +945,7 @@
           status1.textContent = "";
         } else {
           busyHalfHours = [];
-          status1.textContent = "Не вдалося завантажити розклад, оберіть час вручну.";
+          status1.textContent = "Не вдалося завантажити розклад.";
         }
       } catch (_) {
         busyHalfHours = [];
@@ -919,7 +974,7 @@
     });
 
     endSelect.addEventListener("change", function() {
-      renderTimeline(Number(startSelect.value), Number(endSelect.value));
+      renderTimeStrip(Number(startSelect.value), Number(endSelect.value));
       updateStep1PricePreview();
     });
 
@@ -938,14 +993,21 @@
       }
 
       renderStep2Summary();
-      step1El.classList.remove("active");
-      step2El.classList.add("active");
-      status2.textContent = "";
+      setActiveStep(2);
     });
 
-    backBtn.addEventListener("click", function() {
-      step2El.classList.remove("active");
-      step1El.classList.add("active");
+    backToStep1Btn.addEventListener("click", function() {
+      setActiveStep(1);
+    });
+
+    toStep3Btn.addEventListener("click", function() {
+      renderStep2Summary();
+      setActiveStep(3);
+      status3.textContent = "";
+    });
+
+    backToStep2Btn.addEventListener("click", function() {
+      setActiveStep(2);
     });
 
     sharePhoneBtn.addEventListener("click", function() {
@@ -956,13 +1018,13 @@
             : null;
           if (shared && phone) {
             clientPhoneInput.value = phone.startsWith("+") ? phone : "+" + phone;
-            status2.textContent = "Номер отримано з Telegram.";
+            status3.textContent = "Номер отримано з Telegram.";
           } else {
-            status2.textContent = "Якщо номер не підставився автоматично, введіть його вручну.";
+            status3.textContent = "Якщо номер не підставився, введіть вручну.";
           }
         });
       } else {
-        status2.textContent = "Введіть номер телефону вручну у полі вище.";
+        status3.textContent = "Введіть номер телефону вручну у полі вище.";
       }
     });
 
@@ -982,15 +1044,15 @@
       const endVal = range.endVal;
 
       if (!nameVal) {
-        status2.textContent = "Вкажіть ваше ім'я.";
+        status3.textContent = "Вкажіть ваше ім'я.";
         return;
       }
       if (!phoneVal) {
-        status2.textContent = "Вкажіть номер телефону або поділіться ним.";
+        status3.textContent = "Вкажіть номер телефону або поділіться ним.";
         return;
       }
       if (!dateVal || Number.isNaN(startVal) || Number.isNaN(endVal) || endVal - startVal < MIN_BOOKING_HOURS - 0.001) {
-        status2.textContent = "Мінімальний час бронювання — 1 година. Поверніться та оберіть слот.";
+        status3.textContent = "Мінімальний час бронювання — 1 година.";
         return;
       }
 
@@ -998,7 +1060,7 @@
       const pricing = calculatePricing(hours);
 
       payBtn.disabled = true;
-      status2.textContent = "Створюємо бронювання та відкриваємо оплату...";
+      status3.textContent = "Створюємо бронювання та відкриваємо оплату...";
 
       const tgUser = tg && tg.initDataUnsafe ? tg.initDataUnsafe.user : null;
 
@@ -1036,7 +1098,7 @@
         }
 
         if (calData && calData.ok === false) {
-          status2.textContent = "Помилка запису в календар: " + (calData.error || "перевірте налаштування скрипта");
+          status3.textContent = "Помилка запису в календар: " + (calData.error || "перевірте налаштування скрипта");
           payBtn.disabled = false;
           return;
         }
@@ -1063,7 +1125,7 @@
 
         await loadAvailability();
 
-        status2.textContent = "Бронювання створено! Сума до сплати: " + formatMoney(pricing.total) + ". Переходимо до Monobank...";
+        status3.textContent = "Бронювання створено! До сплати: " + formatMoney(pricing.total) + ". Переходимо до Monobank...";
 
         if (tg && typeof tg.openLink === "function") {
           tg.openLink(paymentUrl);
@@ -1071,7 +1133,7 @@
           window.location.href = paymentUrl;
         }
       } catch (_) {
-        status2.textContent = "Помилка з'єднання. Спробуйте ще раз.";
+        status3.textContent = "Помилка з'єднання. Спробуйте ще раз.";
         payBtn.disabled = false;
       }
     });
