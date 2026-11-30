@@ -140,6 +140,7 @@
     input[type="date"],
     input[type="text"],
     input[type="tel"],
+    input[type="number"],
     select {
       display: block;
       width: 100%;
@@ -230,21 +231,10 @@
       pointer-events: none;
     }
 
-    .slot-half.left {
-      left: 0;
-    }
-
-    .slot-half.right {
-      right: 0;
-    }
-
-    .slot-half.busy {
-      background: var(--busy-bg);
-    }
-
-    .slot-half.selected {
-      background: var(--accent);
-    }
+    .slot-half.left { left: 0; }
+    .slot-half.right { right: 0; }
+    .slot-half.busy { background: var(--busy-bg); }
+    .slot-half.selected { background: var(--accent); }
 
     .slot-label {
       position: relative;
@@ -269,17 +259,9 @@
       text-decoration: line-through;
     }
 
-    .slot-pill.full-selected .slot-label-selected-clip {
-      clip-path: inset(0 0 0 0);
-    }
-
-    .slot-pill.half-left-selected .slot-label-selected-clip {
-      clip-path: inset(0 50% 0 0);
-    }
-
-    .slot-pill.half-right-selected .slot-label-selected-clip {
-      clip-path: inset(0 0 0 50%);
-    }
+    .slot-pill.full-selected .slot-label-selected-clip { clip-path: inset(0 0 0 0); }
+    .slot-pill.half-left-selected .slot-label-selected-clip { clip-path: inset(0 50% 0 0); }
+    .slot-pill.half-right-selected .slot-label-selected-clip { clip-path: inset(0 0 0 50%); }
 
     .legend {
       display: flex;
@@ -302,14 +284,29 @@
       display: inline-block;
     }
 
-    .dot.busy {
-      background: var(--busy-bg);
-      border-color: var(--busy-bg);
+    .dot.busy { background: var(--busy-bg); border-color: var(--busy-bg); }
+    .dot.sel { background: var(--accent); border-color: var(--accent); }
+
+    .price-preview {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 13px;
     }
 
-    .dot.sel {
-      background: var(--accent);
-      border-color: var(--accent);
+    .price-preview .amount {
+      font-size: 18px;
+      font-weight: 400;
+    }
+
+    .hint-note {
+      margin-top: 8px;
+      font-size: 11px;
+      line-height: 1.45;
+      color: var(--muted);
     }
 
     .btn-primary {
@@ -356,16 +353,21 @@
       padding: 14px;
       margin-bottom: 16px;
       font-size: 13px;
-      line-height: 1.5;
+      line-height: 1.55;
     }
 
-    .step {
-      display: none;
+    .summary-total {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--line);
+      font-size: 15px;
+      font-weight: 400;
+      display: flex;
+      justify-content: space-between;
     }
 
-    .step.active {
-      display: block;
-    }
+    .step { display: none; }
+    .step.active { display: block; }
 
     .status {
       margin-top: 12px;
@@ -409,7 +411,7 @@
       </div>
 
       <div class="section">
-        <span class="label">Час оренди (09:00 — 21:00)</span>
+        <span class="label">Час оренди (09:00 — 21:00, мін. 1 год)</span>
         <div class="time-grid">
           <div>
             <label class="label" for="startSelect">З</label>
@@ -431,6 +433,15 @@
           <span><i class="dot busy"></i> Заброньовано</span>
           <span><i class="dot sel"></i> Обрано</span>
         </div>
+
+        <div class="price-preview" id="pricePreview">
+          <span id="rateDetails">1–2 год · 1 100 грн/год</span>
+          <span class="amount" id="totalAmountPreview">1 100 грн</span>
+        </div>
+        <div class="hint-note">
+          1–2 год — 1 100 грн/год · 3–4 год — 1 000 грн/год · 5+ год — 900 грн/год.<br>
+          Доплата 30% за вечірній час після 21:00 та ранковий до 09:00.
+        </div>
       </div>
 
       <button type="button" class="btn-primary" id="toStep2Btn">Забронювати</button>
@@ -440,6 +451,28 @@
     <div id="step2" class="step">
       <div class="section">
         <button type="button" class="btn-secondary" id="backBtn" style="margin-top:0; margin-bottom:14px;">← Змінити час або зал</button>
+
+        <div class="field-group">
+          <label class="label" for="guestsCount">Кількість відвідувачів (до 5 осіб — без доплати)</label>
+          <input type="number" id="guestsCount" min="1" max="30" value="2" />
+          <div class="hint-note">Доплата +100 грн/год за кожного відвідувача починаючи з 6-го.</div>
+        </div>
+
+        <div class="field-group">
+          <label class="label" for="discountSelect">Програма лояльності / знижка</label>
+          <div class="select-wrap">
+            <select id="discountSelect">
+              <option value="none" data-percent="0" data-min-hours="1">Без знижки</option>
+              <option value="loyalty_10" data-percent="10" data-min-hours="2">Постійний клієнт (6–9 год) — 10% (від 2 год)</option>
+              <option value="loyalty_15" data-percent="15" data-min-hours="2">Постійний клієнт (10–15 год) — 15% (від 2 год)</option>
+              <option value="loyalty_20" data-percent="20" data-min-hours="2">Постійний клієнт (16+ год) — 20% (від 2 год)</option>
+              <option value="ubd_20" data-percent="20" data-min-hours="1">Учасник бойових дій (УБД) — 20% (за посвідченням)</option>
+              <option value="bday_20" data-percent="20" data-min-hours="1">День народження — 20% (за документом)</option>
+            </select>
+          </div>
+          <div class="hint-note" id="discountNote"></div>
+        </div>
+
         <div class="summary-box" id="summaryBox"></div>
 
         <div class="field-group">
@@ -465,14 +498,15 @@
 
     const AVAILABILITY_URL = "https://script.google.com/macros/s/AKfycbz9qTGcxB4FaH3qRj9qRjFWHiv10MsjgpOx1aw1J5QHzxrS8x0ccHE_KK3eKiFILfdicw/exec";
     const MAKE_BOOKING_URL = "https://hook.eu1.make.com/od3b3co8mr71bl85oz4eml4sd4nodfhh";
+    const MONOBANK_JAR_URL = "https://send.monobank.ua/8r3ncCu1DP";
 
     const CYCLORAMA_IMG = "";
     const INTERIOR_IMG = "";
-    const FALLBACK_PAYMENT_URL = "";
 
     const OPEN_HOUR = 9;
     const CLOSE_HOUR = 21;
     const STEP_HOURS = 0.5;
+    const MIN_BOOKING_HOURS = 1.0;
 
     let selectedHall = "cyclorama";
     let selectedHallTitle = "Зал 1 — Циклорама";
@@ -484,12 +518,17 @@
     const startSelect = document.getElementById("startSelect");
     const endSelect = document.getElementById("endSelect");
     const timelineEl = document.getElementById("timeline");
+    const rateDetailsEl = document.getElementById("rateDetails");
+    const totalAmountPreviewEl = document.getElementById("totalAmountPreview");
     const status1 = document.getElementById("status1");
     const status2 = document.getElementById("status2");
     const toStep2Btn = document.getElementById("toStep2Btn");
     const step1El = document.getElementById("step1");
     const step2El = document.getElementById("step2");
     const backBtn = document.getElementById("backBtn");
+    const guestsCountInput = document.getElementById("guestsCount");
+    const discountSelect = document.getElementById("discountSelect");
+    const discountNoteEl = document.getElementById("discountNote");
     const summaryBox = document.getElementById("summaryBox");
     const clientNameInput = document.getElementById("clientName");
     const clientPhoneInput = document.getElementById("clientPhone");
@@ -497,16 +536,103 @@
     const payBtn = document.getElementById("payBtn");
 
     function initImages() {
-      if (CYCLORAMA_IMG) {
-        imgCyclorama.src = CYCLORAMA_IMG;
-      } else {
-        imgCyclorama.style.display = "none";
+      if (CYCLORAMA_IMG) imgCyclorama.src = CYCLORAMA_IMG;
+      else imgCyclorama.style.display = "none";
+
+      if (INTERIOR_IMG) imgInterior.src = INTERIOR_IMG;
+      else imgInterior.style.display = "none";
+    }
+
+    function formatMoney(num) {
+      return Math.round(num).toLocaleString("uk-UA") + " грн";
+    }
+
+    function getBaseHourlyRate(hours) {
+      if (hours >= 5) return 900;
+      if (hours >= 3) return 1000;
+      return 1100;
+    }
+
+    function calculatePricing(hours) {
+      const h = Math.max(MIN_BOOKING_HOURS, Number(hours) || 1);
+      const baseRate = getBaseHourlyRate(h);
+      const baseCost = baseRate * h;
+
+      const guests = Math.max(1, parseInt(guestsCountInput.value, 10) || 1);
+      const extraGuests = Math.max(0, guests - 5);
+      const extraGuestsCost = extraGuests * 100 * h;
+
+      const selectedOpt = discountSelect.options[discountSelect.selectedIndex];
+      const rawDiscountPercent = selectedOpt ? Number(selectedOpt.dataset.percent || 0) : 0;
+      const minHoursForDiscount = selectedOpt ? Number(selectedOpt.dataset.minHours || 1) : 1;
+      const discountLabel = selectedOpt ? selectedOpt.textContent : "Без знижки";
+
+      let appliedPercent = 0;
+      let discountWarning = "";
+
+      if (rawDiscountPercent > 0) {
+        if (h >= minHoursForDiscount) {
+          appliedPercent = rawDiscountPercent;
+        } else {
+          discountWarning = "Ця знижка діє при бронюванні від " + minHoursForDiscount + " год.";
+        }
       }
-      if (INTERIOR_IMG) {
-        imgInterior.src = INTERIOR_IMG;
-      } else {
-        imgInterior.style.display = "none";
+
+      const discountAmount = Math.round(baseCost * (appliedPercent / 100));
+      const total = Math.max(0, baseCost - discountAmount + extraGuestsCost);
+
+      return {
+        hours: h,
+        baseRate: baseRate,
+        baseCost: baseCost,
+        guests: guests,
+        extraGuests: extraGuests,
+        extraGuestsCost: extraGuestsCost,
+        appliedPercent: appliedPercent,
+        discountAmount: discountAmount,
+        discountLabel: discountLabel,
+        discountWarning: discountWarning,
+        total: total
+      };
+    }
+
+    function updateStep1PricePreview() {
+      const range = getResolvedTimeRange();
+      const hours = (!Number.isNaN(range.startVal) && !Number.isNaN(range.endVal) && range.endVal > range.startVal)
+        ? (range.endVal - range.startVal)
+        : 1;
+      const rate = getBaseHourlyRate(hours);
+      rateDetailsEl.textContent = hours + " год · " + formatMoney(rate) + "/год";
+      totalAmountPreviewEl.textContent = formatMoney(rate * hours);
+    }
+
+    function renderStep2Summary() {
+      const dateVal = ensureDateValue();
+      const range = getResolvedTimeRange();
+      const hours = range.endVal - range.startVal;
+      const price = calculatePricing(hours);
+
+      discountNoteEl.textContent = price.discountWarning;
+
+      let html =
+        "<div><strong>" + selectedHallTitle + "</strong></div>" +
+        "<div>Дата: " + dateVal + "</div>" +
+        "<div>Час: " + formatTimeFromFloat(range.startVal) + " — " + formatTimeFromFloat(range.endVal) + " (" + hours + " год.)</div>" +
+        "<div>Базовий тариф: " + formatMoney(price.baseRate) + "/год × " + hours + " год. = " + formatMoney(price.baseCost) + "</div>";
+
+      if (price.extraGuests > 0) {
+        html += "<div>Доплата за гостей (" + price.guests + " осіб, +" + price.extraGuests + " понад 5): +" + formatMoney(price.extraGuestsCost) + "</div>";
       }
+
+      if (price.appliedPercent > 0) {
+        html += "<div>Знижка (" + price.appliedPercent + "%): −" + formatMoney(price.discountAmount) + "</div>";
+      }
+
+      html +=
+        "<div class='summary-total'><span>До сплати:</span><strong>" + formatMoney(price.total) + "</strong></div>";
+
+      summaryBox.innerHTML = html;
+      payBtn.textContent = "Перейти до оплати · " + formatMoney(price.total);
     }
 
     function formatTimeFromFloat(val) {
@@ -549,6 +675,15 @@
 
     function isHalfHourBusy(t) {
       return busyHalfHours.some(function(b) { return Math.abs(b - t) < 0.01; });
+    }
+
+    function canBookFrom(startT) {
+      for (let t = startT; t < startT + MIN_BOOKING_HOURS - 0.001; t += STEP_HOURS) {
+        if (t >= CLOSE_HOUR || isHalfHourBusy(Number(t.toFixed(1)))) {
+          return false;
+        }
+      }
+      return true;
     }
 
     function normalizeBusySlots(data) {
@@ -597,15 +732,15 @@
       startSelect.innerHTML = "";
       let firstFree = null;
 
-      for (let t = OPEN_HOUR; t < CLOSE_HOUR; t += STEP_HOURS) {
+      for (let t = OPEN_HOUR; t <= CLOSE_HOUR - MIN_BOOKING_HOURS + 0.001; t += STEP_HOURS) {
         const val = Number(t.toFixed(1));
-        const busy = isHalfHourBusy(val);
-        if (!busy && firstFree === null) firstFree = val;
+        const available = canBookFrom(val);
+        if (available && firstFree === null) firstFree = val;
 
         const opt = document.createElement("option");
         opt.value = String(val);
-        opt.textContent = busy ? formatTimeFromFloat(val) + " — зайнято" : formatTimeFromFloat(val);
-        opt.disabled = busy;
+        opt.textContent = available ? formatTimeFromFloat(val) : formatTimeFromFloat(val) + " — зайнято";
+        opt.disabled = !available;
         startSelect.appendChild(opt);
       }
 
@@ -614,12 +749,13 @@
         endSelect.innerHTML = '<option value="">—</option>';
         toStep2Btn.disabled = true;
         renderTimeline(null, null);
+        updateStep1PricePreview();
         return;
       }
 
       toStep2Btn.disabled = false;
       const chosenStart =
-        preferredStart !== null && !isHalfHourBusy(Number(preferredStart))
+        preferredStart !== null && canBookFrom(Number(preferredStart))
           ? Number(preferredStart)
           : firstFree;
 
@@ -636,18 +772,20 @@
         const prevSlot = Number((val - STEP_HOURS).toFixed(1));
         if (isHalfHourBusy(prevSlot)) break;
 
-        const opt = document.createElement("option");
-        opt.value = String(val);
-        opt.textContent = formatTimeFromFloat(val);
-        endSelect.appendChild(opt);
+        if (val - startVal >= MIN_BOOKING_HOURS - 0.001) {
+          const opt = document.createElement("option");
+          opt.value = String(val);
+          opt.textContent = formatTimeFromFloat(val) + " (" + (val - startVal) + " год)";
+          endSelect.appendChild(opt);
+        }
       }
 
       if (endSelect.options.length > 0) {
-        const defaultIdx = endSelect.options.length > 1 ? 1 : 0;
-        endSelect.value = endSelect.options[defaultIdx].value;
+        endSelect.value = endSelect.options[0].value;
       }
 
       renderTimeline(Number(startSelect.value), Number(endSelect.value));
+      updateStep1PricePreview();
     }
 
     function getResolvedTimeRange() {
@@ -655,18 +793,18 @@
       let endVal = Number(endSelect.value);
 
       if (Number.isNaN(startVal) || startSelect.value === "") {
-        for (let t = OPEN_HOUR; t < CLOSE_HOUR; t += STEP_HOURS) {
+        for (let t = OPEN_HOUR; t <= CLOSE_HOUR - MIN_BOOKING_HOURS + 0.001; t += STEP_HOURS) {
           const val = Number(t.toFixed(1));
-          if (!isHalfHourBusy(val)) {
+          if (canBookFrom(val)) {
             startVal = val;
             break;
           }
         }
       }
 
-      if (Number.isNaN(endVal) || endSelect.value === "" || endVal <= startVal) {
+      if (Number.isNaN(endVal) || endSelect.value === "" || endVal - startVal < MIN_BOOKING_HOURS - 0.001) {
         if (!Number.isNaN(startVal)) {
-          const nextSlot = Number((startVal + STEP_HOURS).toFixed(1));
+          const nextSlot = Number((startVal + MIN_BOOKING_HOURS).toFixed(1));
           endVal = nextSlot <= CLOSE_HOUR ? nextSlot : CLOSE_HOUR;
         }
       }
@@ -691,15 +829,10 @@
         const pill = document.createElement("div");
         pill.className = "slot-pill";
 
-        if (leftBusy && rightBusy) {
-          pill.classList.add("full-busy");
-        } else if (leftSel && rightSel) {
-          pill.classList.add("full-selected");
-        } else if (leftSel) {
-          pill.classList.add("half-left-selected");
-        } else if (rightSel) {
-          pill.classList.add("half-right-selected");
-        }
+        if (leftBusy && rightBusy) pill.classList.add("full-busy");
+        else if (leftSel && rightSel) pill.classList.add("full-selected");
+        else if (leftSel) pill.classList.add("half-left-selected");
+        else if (rightSel) pill.classList.add("half-right-selected");
 
         const leftHalf = document.createElement("span");
         leftHalf.className = "slot-half left";
@@ -787,7 +920,11 @@
 
     endSelect.addEventListener("change", function() {
       renderTimeline(Number(startSelect.value), Number(endSelect.value));
+      updateStep1PricePreview();
     });
+
+    guestsCountInput.addEventListener("input", renderStep2Summary);
+    discountSelect.addEventListener("change", renderStep2Summary);
 
     toStep2Btn.addEventListener("click", function() {
       const dateVal = ensureDateValue();
@@ -795,17 +932,12 @@
       const startVal = range.startVal;
       const endVal = range.endVal;
 
-      if (!dateVal || Number.isNaN(startVal) || Number.isNaN(endVal) || endVal <= startVal) {
-        status1.textContent = "Оберіть дату та коректний інтервал часу.";
+      if (!dateVal || Number.isNaN(startVal) || Number.isNaN(endVal) || endVal - startVal < MIN_BOOKING_HOURS - 0.001) {
+        status1.textContent = "Мінімальний час бронювання — 1 година.";
         return;
       }
 
-      const durationHours = endVal - startVal;
-      summaryBox.innerHTML =
-        "<div><strong>" + selectedHallTitle + "</strong></div>" +
-        "<div>Дата: " + dateVal + "</div>" +
-        "<div>Час: " + formatTimeFromFloat(startVal) + " — " + formatTimeFromFloat(endVal) + " (" + durationHours + " год.)</div>";
-
+      renderStep2Summary();
       step1El.classList.remove("active");
       step2El.classList.add("active");
       status2.textContent = "";
@@ -834,6 +966,13 @@
       }
     });
 
+    function buildMonobankPaymentUrl(amountUah, commentText) {
+      const url = new URL(MONOBANK_JAR_URL);
+      url.searchParams.set("a", String(Math.round(amountUah)));
+      url.searchParams.set("t", commentText);
+      return url.toString();
+    }
+
     payBtn.addEventListener("click", async function() {
       const nameVal = clientNameInput.value.trim();
       const phoneVal = clientPhoneInput.value.trim();
@@ -850,13 +989,16 @@
         status2.textContent = "Вкажіть номер телефону або поділіться ним.";
         return;
       }
-      if (!dateVal || Number.isNaN(startVal) || Number.isNaN(endVal) || endVal <= startVal) {
-        status2.textContent = "Не вказано дату або час. Поверніться на перший крок та оберіть слот.";
+      if (!dateVal || Number.isNaN(startVal) || Number.isNaN(endVal) || endVal - startVal < MIN_BOOKING_HOURS - 0.001) {
+        status2.textContent = "Мінімальний час бронювання — 1 година. Поверніться та оберіть слот.";
         return;
       }
 
+      const hours = endVal - startVal;
+      const pricing = calculatePricing(hours);
+
       payBtn.disabled = true;
-      status2.textContent = "Створюємо бронювання та надсилаємо сповіщення...";
+      status2.textContent = "Створюємо бронювання та відкриваємо оплату...";
 
       const tgUser = tg && tg.initDataUnsafe ? tg.initDataUnsafe.user : null;
 
@@ -867,7 +1009,11 @@
         date: dateVal,
         start_time: formatTimeFromFloat(startVal),
         end_time: formatTimeFromFloat(endVal),
-        hours: endVal - startVal,
+        hours: hours,
+        guests: pricing.guests,
+        discount_label: pricing.discountLabel,
+        discount_percent: pricing.appliedPercent,
+        total_price: pricing.total,
         client_name: nameVal,
         client_phone: phoneVal,
         tg_user_id: tgUser ? tgUser.id : null,
@@ -895,7 +1041,8 @@
           return;
         }
 
-        let paymentUrl = FALLBACK_PAYMENT_URL;
+        const paymentComment = "RAYS " + selectedHallTitle + " " + dateVal + " " + formatTimeFromFloat(startVal) + "-" + formatTimeFromFloat(endVal) + " (" + nameVal + ")";
+        let paymentUrl = buildMonobankPaymentUrl(pricing.total, paymentComment);
 
         if (MAKE_BOOKING_URL) {
           try {
@@ -916,15 +1063,12 @@
 
         await loadAvailability();
 
-        if (paymentUrl) {
-          if (tg && typeof tg.openLink === "function") {
-            tg.openLink(paymentUrl);
-          } else {
-            window.location.href = paymentUrl;
-          }
+        status2.textContent = "Бронювання створено! Сума до сплати: " + formatMoney(pricing.total) + ". Переходимо до Monobank...";
+
+        if (tg && typeof tg.openLink === "function") {
+          tg.openLink(paymentUrl);
         } else {
-          status2.textContent = "Бронювання додано до календаря та надіслано в Telegram.";
-          payBtn.disabled = false;
+          window.location.href = paymentUrl;
         }
       } catch (_) {
         status2.textContent = "Помилка з'єднання. Спробуйте ще раз.";
