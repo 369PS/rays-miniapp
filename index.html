@@ -498,8 +498,8 @@
           <span class="amount" id="totalAmountPreview">1 100 грн</span>
         </div>
         <div class="hint-note">
-          1–2 год: 1 100 грн/год; 3–4 год: 1 000 грн/год; 5+ год: 900 грн/год;<br>
-          +30% до 09:00 та після 21:00.
+          1–2 год: 1 100 грн/год; 3–4 год: 1 000 грн/год; 5+ год: 900 грн/год<br>
+          +30% до 09:00 та після 21:00
         </div>
       </div>
 
@@ -511,28 +511,26 @@
       <div class="section">
         <div class="two-col-row field-group">
           <div>
-            <label class="label" for="guestsCount">Гості (до 5 без доплати)</label>
-            <input type="number" id="guestsCount" min="1" max="30" value="2" />
+            <label class="label" for="guestsSelect">Гості (до 5 без доплати)</label>
+            <div class="select-wrap">
+              <select id="guestsSelect"></select>
+            </div>
           </div>
           <div>
-            <label class="label" for="discountSelect">Знижка</label>
+            <label class="label" for="discountSelect">Знижка / лояльність</label>
             <div class="select-wrap">
               <select id="discountSelect">
                 <option value="none" data-percent="0" data-min-hours="1">Без знижки</option>
-                <option value="loyalty_10" data-percent="10" data-min-hours="2">Постійний (6–9г) — 10% (від 2г)</option>
-                <option value="loyalty_15" data-percent="15" data-min-hours="2">Постійний (10–15г) — 15% (від 2г)</option>
-                <option value="loyalty_20" data-percent="20" data-min-hours="2">Постійний (16+г) — 20% (від 2г)</option>
+                <option value="loyalty_10" data-percent="10" data-min-hours="2">Постійний клієнт (6–9г) — 10% (від 2г)</option>
+                <option value="loyalty_15" data-percent="15" data-min-hours="2">Постійний клієнт (10–15г) — 15% (від 2г)</option>
+                <option value="loyalty_20" data-percent="20" data-min-hours="2">Постійний клієнт (16+г) — 20% (від 2г)</option>
                 <option value="ubd_20" data-percent="20" data-min-hours="1">УБД — 20% (за посвідченням)</option>
                 <option value="bday_20" data-percent="20" data-min-hours="1">День народження — 20% (за документом)</option>
               </select>
             </div>
           </div>
         </div>
-        <div class="hint-note" style="margin-top:-6px; margin-bottom:12px;">
-          +100 грн/год за кожного гостя з 6-го; <span id="discountNote"></span>
-        </div>
-
-        <div class="summary-box" id="summaryBoxStep2"></div>
+        <div class="hint-note" id="discountNote" style="margin-top:-4px; margin-bottom:12px;">+100 грн/год з 6-го гостя</div>
 
         <div class="field-group">
           <label class="label" for="clientName">Ім'я</label>
@@ -544,6 +542,8 @@
           <input type="tel" id="clientPhone" placeholder="+380 (__) ___ __ __" />
           <button type="button" class="btn-secondary" id="sharePhoneBtn">Поділитися номером з Telegram</button>
         </div>
+
+        <div class="summary-box" id="summaryBoxStep2"></div>
 
         <button type="button" class="btn-primary" id="payBtn">Сплатити</button>
         <div class="status" id="status2"></div>
@@ -586,7 +586,7 @@
     const toStep2Btn = document.getElementById("toStep2Btn");
     const step1El = document.getElementById("step1");
     const step2El = document.getElementById("step2");
-    const guestsCountInput = document.getElementById("guestsCount");
+    const guestsSelect = document.getElementById("guestsSelect");
     const discountSelect = document.getElementById("discountSelect");
     const discountNoteEl = document.getElementById("discountNote");
     const summaryBoxStep2 = document.getElementById("summaryBoxStep2");
@@ -594,6 +594,17 @@
     const clientPhoneInput = document.getElementById("clientPhone");
     const sharePhoneBtn = document.getElementById("sharePhoneBtn");
     const payBtn = document.getElementById("payBtn");
+
+    function initGuestsSelect() {
+      guestsSelect.innerHTML = "";
+      for (let i = 1; i <= 50; i++) {
+        const opt = document.createElement("option");
+        opt.value = String(i);
+        opt.textContent = String(i);
+        if (i === 2) opt.selected = true;
+        guestsSelect.appendChild(opt);
+      }
+    }
 
     function setActiveStep(stepNum) {
       step1El.classList.toggle("active", stepNum === 1);
@@ -631,12 +642,18 @@
       return "1–2 год: 1 100 грн/год";
     }
 
+    function formatDisplayDate(isoDateStr) {
+      const m = String(isoDateStr || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (!m) return isoDateStr;
+      return m[3] + "." + m[2] + "." + m[1];
+    }
+
     function calculatePricing(hours) {
       const h = Math.max(MIN_BOOKING_HOURS, Number(hours) || 1);
       const baseRate = getBaseHourlyRate(h);
       const baseCost = baseRate * h;
 
-      const guests = Math.max(1, parseInt(guestsCountInput.value, 10) || 1);
+      const guests = Math.max(1, parseInt(guestsSelect.value, 10) || 1);
       const extraGuests = Math.max(0, guests - 5);
       const extraGuestsCost = extraGuests * 100 * h;
 
@@ -686,19 +703,23 @@
 
     function renderStep2Summary() {
       const dateVal = ensureDateValue();
+      const displayDate = formatDisplayDate(dateVal);
       const range = getResolvedTimeRange();
       const hours = range.endVal - range.startVal;
       const price = calculatePricing(hours);
 
-      discountNoteEl.textContent = price.discountWarning;
+      discountNoteEl.textContent = price.discountWarning
+        ? "+100 грн/год з 6-го гостя; " + price.discountWarning
+        : "+100 грн/год з 6-го гостя";
 
       let html =
         "<div><strong>" + selectedHallTitle + "</strong></div>" +
-        "<div>Дата: " + dateVal + "; " + formatTimeFromFloat(range.startVal) + "–" + formatTimeFromFloat(range.endVal) + " (" + hours + " год)</div>" +
+        "<div>Дата: " + displayDate + "; " + formatTimeFromFloat(range.startVal) + "–" + formatTimeFromFloat(range.endVal) + " (" + hours + " год)</div>" +
+        "<div>Гостей: " + price.guests + "</div>" +
         "<div>Тариф: " + formatMoney(price.baseRate) + "/год × " + hours + " год = " + formatMoney(price.baseCost) + "</div>";
 
       if (price.extraGuests > 0) {
-        html += "<div>Гості (" + price.guests + "; +" + price.extraGuests + " понад 5): +" + formatMoney(price.extraGuestsCost) + "</div>";
+        html += "<div>Доплата за гостей (+" + price.extraGuests + " понад 5): +" + formatMoney(price.extraGuestsCost) + "</div>";
       }
 
       if (price.appliedPercent > 0) {
@@ -1011,7 +1032,7 @@
       updateStep1PricePreview();
     });
 
-    guestsCountInput.addEventListener("input", renderStep2Summary);
+    guestsSelect.addEventListener("change", renderStep2Summary);
     discountSelect.addEventListener("change", renderStep2Summary);
 
     toStep2Btn.addEventListener("click", function() {
@@ -1127,7 +1148,7 @@
           return;
         }
 
-        const paymentComment = "RAYS " + selectedHallTitle + " " + dateVal + " " + formatTimeFromFloat(startVal) + "-" + formatTimeFromFloat(endVal) + " (" + nameVal + ")";
+        const paymentComment = "RAYS " + selectedHallTitle + " " + formatDisplayDate(dateVal) + " " + formatTimeFromFloat(startVal) + "-" + formatTimeFromFloat(endVal) + " (" + nameVal + ")";
         const paymentUrl = buildMonobankPaymentUrl(pricing.total, paymentComment);
 
         await loadAvailability();
@@ -1145,6 +1166,7 @@
       }
     });
 
+    initGuestsSelect();
     initImages();
     autofillTelegramUser();
     populateStartHours();
