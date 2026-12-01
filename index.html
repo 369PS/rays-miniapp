@@ -239,6 +239,7 @@
       grid-template-columns: 1fr 1fr;
       gap: 10px;
       min-width: 0;
+      align-items: start;
     }
 
     .two-col-row > div {
@@ -360,9 +361,9 @@
     }
 
     .hint-note {
-      margin-top: 7px;
+      margin-top: 6px;
       font-size: 11px;
-      line-height: 1.45;
+      line-height: 1.4;
       color: var(--muted);
     }
 
@@ -402,7 +403,7 @@
     }
 
     .field-group {
-      margin-bottom: 12px;
+      margin-bottom: 14px;
     }
 
     .summary-box {
@@ -515,7 +516,9 @@
             <div class="select-wrap">
               <select id="guestsSelect"></select>
             </div>
+            <div class="hint-note">+100 грн/год з 6-го гостя</div>
           </div>
+
           <div>
             <label class="label" for="discountSelect">Знижка / лояльність</label>
             <div class="select-wrap">
@@ -528,9 +531,11 @@
                 <option value="bday_20" data-percent="20" data-min-hours="1">День народження — 20% (за документом)</option>
               </select>
             </div>
+            <div class="hint-note" id="discountNote"></div>
           </div>
         </div>
-        <div class="hint-note" id="discountNote" style="margin-top:-4px; margin-bottom:12px;">+100 грн/год з 6-го гостя</div>
+
+        <div class="summary-box" id="summaryBoxStep2"></div>
 
         <div class="field-group">
           <label class="label" for="clientName">Ім'я</label>
@@ -542,8 +547,6 @@
           <input type="tel" id="clientPhone" placeholder="+380 (__) ___ __ __" />
           <button type="button" class="btn-secondary" id="sharePhoneBtn">Поділитися номером з Telegram</button>
         </div>
-
-        <div class="summary-box" id="summaryBoxStep2"></div>
 
         <button type="button" class="btn-primary" id="payBtn">Сплатити</button>
         <div class="status" id="status2"></div>
@@ -708,19 +711,18 @@
       const hours = range.endVal - range.startVal;
       const price = calculatePricing(hours);
 
-      discountNoteEl.textContent = price.discountWarning
-        ? "+100 грн/год з 6-го гостя; " + price.discountWarning
-        : "+100 грн/год з 6-го гостя";
+      discountNoteEl.textContent = price.discountWarning;
 
       let html =
         "<div><strong>" + selectedHallTitle + "</strong></div>" +
         "<div>Дата: " + displayDate + "; " + formatTimeFromFloat(range.startVal) + "–" + formatTimeFromFloat(range.endVal) + " (" + hours + " год)</div>" +
-        "<div>Гостей: " + price.guests + "</div>" +
-        "<div>Тариф: " + formatMoney(price.baseRate) + "/год × " + hours + " год = " + formatMoney(price.baseCost) + "</div>";
+        "<div>Гостей: " + price.guests + "</div>";
 
       if (price.extraGuests > 0) {
         html += "<div>Доплата за гостей (+" + price.extraGuests + " понад 5): +" + formatMoney(price.extraGuestsCost) + "</div>";
       }
+
+      html += "<div>Тариф: " + formatMoney(price.baseRate) + "/год × " + hours + " год = " + formatMoney(price.baseCost) + "</div>";
 
       if (price.appliedPercent > 0) {
         html += "<div>Знижка (" + price.appliedPercent + "%): −" + formatMoney(price.discountAmount) + "</div>";
