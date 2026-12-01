@@ -13,107 +13,596 @@
       margin: 0;
       padding: 16px;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: #ffffff;
+      background: #f5f5f5;
       color: #111111;
     }
-    .app-container {
+    .app {
       max-width: 520px;
       margin: 0 auto;
     }
-    .booking-card {
-      display: none;
-      margin-bottom: 16px;
+    .card {
+      background: #ffffff;
+      border: 1px solid #e5e5e5;
+      border-radius: 14px;
       padding: 14px;
-      border: 1px solid #d9d9d9;
-      border-radius: 12px;
-      background: #fafafa;
-    }
-    .booking-card__title {
-      font-weight: 700;
-      font-size: 15px;
-      margin-bottom: 8px;
-    }
-    .booking-card__details {
-      font-size: 14px;
-      line-height: 1.5;
       margin-bottom: 12px;
     }
-    .cancel-btn {
-      width: 100%;
-      padding: 10px 14px;
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .choice-btn {
+      padding: 10px 12px;
       border-radius: 10px;
-      border: 1px solid #c92a2a;
-      background: transparent;
-      color: #c92a2a;
+      border: 1px solid #d4d4d4;
+      background: #ffffff;
+      color: #111111;
       font-weight: 600;
       font-size: 14px;
       cursor: pointer;
     }
-    .submit-btn {
+    .choice-btn.active {
+      background: #111111;
+      color: #ffffff;
+      border-color: #111111;
+    }
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-top: 8px;
+      margin-bottom: 4px;
+    }
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid #d4d4d4;
+      font-size: 14px;
+      background: #ffffff;
+      color: #111111;
+    }
+    .slots-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .slot-btn {
+      padding: 8px 6px;
+      border-radius: 8px;
+      border: 1px solid #d4d4d4;
+      background: #ffffff;
+      color: #111111;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .slot-btn.selected {
+      background: #111111;
+      color: #ffffff;
+      border-color: #111111;
+    }
+    .slot-btn:disabled {
+      background: #f0f0f0;
+      color: #999999;
+      border-color: #e5e5e5;
+      cursor: not-allowed;
+      text-decoration: line-through;
+    }
+    .summary-line {
+      display: flex;
+      justify-content: space-between;
+      font-size: 14px;
+      margin-bottom: 6px;
+    }
+    .summary-total {
+      display: flex;
+      justify-content: space-between;
+      font-size: 16px;
+      font-weight: 700;
+      padding-top: 8px;
+      border-top: 1px solid #eeeeee;
+    }
+    .btn-primary {
       width: 100%;
       padding: 14px 18px;
       border-radius: 12px;
       border: none;
       background: #111111;
       color: #ffffff;
-      font-weight: 600;
       font-size: 15px;
+      font-weight: 700;
       cursor: pointer;
     }
-    .admin-btn {
+    .btn-primary:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+    .btn-admin {
       display: block;
       width: 100%;
       margin-top: 10px;
       padding: 12px 18px;
-      text-align: center;
-      text-decoration: none;
       border-radius: 12px;
       border: 1px solid #111111;
       background: #ffffff;
       color: #111111;
-      font-weight: 600;
-      font-size: 15px;
+      font-size: 14px;
+      font-weight: 700;
+      text-align: center;
+      text-decoration: none;
     }
-    .status-msg {
+    .btn-cancel {
+      width: 100%;
+      margin-top: 10px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid #c92a2a;
+      background: #ffffff;
+      color: #c92a2a;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .active-card {
+      display: none;
+      background: #ffffff;
+      border: 1px solid #111111;
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .status-box {
       margin-top: 10px;
       font-size: 13px;
-      color: #444444;
-      min-height: 18px;
+      line-height: 1.45;
+      color: #222222;
+      word-break: break-word;
     }
   </style>
 </head>
 <body>
-  <div class="app-container">
-    <!-- Особистий блок актуальної записи -->
-    <div id="active-booking-card" class="booking-card">
-      <div class="booking-card__title">Актуальне бронювання</div>
-      <div id="active-booking-details" class="booking-card__details"></div>
-      <button id="cancel-booking-btn" type="button" class="cancel-btn">
-        Скасувати бронювання
-      </button>
+  <div class="app">
+    <!-- Актуальна запис (особистий кабінет запису) -->
+    <div id="activeBookingCard" class="active-card">
+      <div class="card-title">Актуальне бронювання</div>
+      <div id="activeBookingText" style="font-size:14px; line-height:1.5;"></div>
+      <button id="cancelBookingBtn" type="button" class="btn-cancel">Скасувати бронювання</button>
     </div>
 
-    <!-- Основна кнопка «Забронювати» -->
-    <button id="book-submit-btn" type="button" class="submit-btn">
-      Забронювати
-    </button>
+    <!-- 1. Зал, дата та тривалість -->
+    <div class="card">
+      <div class="card-title">1. Зал, дата та тривалість</div>
+      <div class="row-2">
+        <button type="button" class="choice-btn active" data-hall="cyclorama" data-title="Циклорама">Циклорама</button>
+        <button type="button" class="choice-btn" data-hall="interior" data-title="Інтер'єрний зал">Інтер'єрний зал</button>
+      </div>
 
-    <!-- Кнопка «Зв'язатися з адміністратором» під кнопкою «Забронювати» -->
-    <a
-      id="admin-contact-btn"
-      href="https://t.me/ВАШ_КАНАЛ_АБО_АККАУНТ"
-      target="_blank"
-      rel="noopener noreferrer"
-      class="admin-btn"
-    >
-      Зв'язатися з адміністратором
-    </a>
+      <label for="bookingDate">Дата зйомки</label>
+      <input type="date" id="bookingDate" />
 
-    <div id="status-msg" class="status-msg"></div>
+      <div class="row-2">
+        <div>
+          <label for="hoursSelect">Тривалість (год)</label>
+          <select id="hoursSelect">
+            <option value="1">1 год</option>
+            <option value="1.5">1.5 год</option>
+            <option value="2" selected>2 год</option>
+            <option value="2.5">2.5 год</option>
+            <option value="3">3 год</option>
+            <option value="4">4 год</option>
+            <option value="5">5 год</option>
+            <option value="6">6 год</option>
+          </select>
+        </div>
+        <div>
+          <label for="guestsInput">Кількість гостей</label>
+          <input type="number" id="guestsInput" min="1" max="30" value="1" />
+        </div>
+      </div>
+
+      <label for="discountSelect">Знижка</label>
+      <select id="discountSelect">
+        <option value="0" data-label="Без знижки">Без знижки</option>
+        <option value="10" data-label="Постійний клієнт (-10%)">Постійний клієнт (-10%)</option>
+        <option value="15" data-label="Спеціальна пропозиція (-15%)">Спеціальна пропозиція (-15%)</option>
+      </select>
+    </div>
+
+    <!-- 2. Вибір часу (09:00 - 21:00, крок 30 хв) -->
+    <div class="card">
+      <div class="card-title">2. Вибір часу початку</div>
+      <div id="slotsGrid" class="slots-grid"></div>
+    </div>
+
+    <!-- 3. Контактні дані -->
+    <div class="card">
+      <div class="card-title">3. Ваші контакти</div>
+      <label for="clientName">Ім'я</label>
+      <input type="text" id="clientName" placeholder="Введіть ваше ім'я" />
+
+      <label for="clientPhone">Телефон</label>
+      <input type="tel" id="clientPhone" placeholder="+380..." />
+    </div>
+
+    <!-- 4. Розрахунок та кнопки -->
+    <div class="card">
+      <div class="summary-line">
+        <span>Вибраний час:</span>
+        <strong id="selectedRangeText">—</strong>
+      </div>
+      <div class="summary-line">
+        <span>Тариф та гості:</span>
+        <span id="rateBreakdownText">1100 грн/год</span>
+      </div>
+      <div class="summary-total">
+        <span>До сплати:</span>
+        <span id="totalPriceText">2200 грн</span>
+      </div>
+
+      <div style="margin-top:12px;">
+        <button id="submitBookingBtn" type="button" class="btn-primary">Забронювати</button>
+        <a
+          id="adminLinkBtn"
+          href="https://t.me/paeta_sergey"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn-admin"
+        >
+          Зв'язатися з адміністратором
+        </a>
+      </div>
+
+      <div id="statusBox" class="status-box"></div>
+    </div>
   </div>
 
   <script>
     const EXEC_URL = "https://script.google.com/macros/s/AKfycbz9qTGcxB4FaH3qRj9qRjFWHiv10MsjgpOx1aw1J5QHzxrS8x0ccHE_KK3eKiFILfdicw/exec";
-    const STORAGE_KEY = "rays_active_booking";
+    const ADMIN_TG_URL = "https://t.me/paeta_sergey";
+    const STORAGE_KEY = "rays_active_booking_v1";
 
-    function get
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    if (tg) {
+      tg.ready();
+      if (tg.expand) tg.expand();
+    }
+
+    const adminLinkEl = document.getElementById("adminLinkBtn");
+    if (adminLinkEl) {
+      adminLinkEl.href = ADMIN_TG_URL;
+      adminLinkEl.addEventListener("click", (e) => {
+        if (tg && tg.openTelegramLink) {
+          e.preventDefault();
+          tg.openTelegramLink(ADMIN_TG_URL);
+        }
+      });
+    }
+
+    let selectedHall = "cyclorama";
+    let selectedHallTitle = "Циклорама";
+    let busySlotsSet = new Set();
+    let selectedStartFloat = null;
+
+    const dateInput = document.getElementById("bookingDate");
+    const hoursSelect = document.getElementById("hoursSelect");
+    const guestsInput = document.getElementById("guestsInput");
+    const discountSelect = document.getElementById("discountSelect");
+    const slotsGrid = document.getElementById("slotsGrid");
+    const statusBox = document.getElementById("statusBox");
+
+    function setStatus(msg) {
+      statusBox.textContent = msg || "";
+    }
+
+    function getTgUserData() {
+      const u = tg && tg.initDataUnsafe ? tg.initDataUnsafe.user : null;
+      return {
+        tg_chat_id: u && u.id ? u.id : "",
+        tg_user_id: u && u.id ? u.id : "",
+        tg_username: u && u.username ? u.username : ""
+      };
+    }
+
+    function formatHM(hoursFloat) {
+      const mins = Math.round(Number(hoursFloat) * 60);
+      const h = Math.floor(mins / 60);
+      const m = mins % 60;
+      return String(h).padStart(2, "0") + ":" + String(m).padStart(2, "0");
+    }
+
+    function getBaseHourlyRate(hours) {
+      if (hours >= 5) return 900;
+      if (hours >= 3) return 1000;
+      return 1100;
+    }
+
+    function calculatePrice() {
+      const hours = Number(hoursSelect.value || 1);
+      const guests = Math.max(1, Number(guestsInput.value || 1));
+      const discountPct = Number(discountSelect.value || 0);
+
+      const baseRate = getBaseHourlyRate(hours);
+      const extraGuests = Math.max(0, guests - 5);
+      const extraPerHour = extraGuests * 100;
+
+      const gross = (baseRate + extraPerHour) * hours;
+      const net = Math.round(gross * (1 - discountPct / 100));
+
+      document.getElementById("rateBreakdownText").textContent =
+        `${baseRate} грн/год` + (extraPerHour > 0 ? ` + ${extraPerHour} грн/год (гості)` : "");
+      document.getElementById("totalPriceText").textContent = `${net} грн`;
+
+      if (selectedStartFloat !== null) {
+        const endFloat = selectedStartFloat + hours;
+        document.getElementById("selectedRangeText").textContent =
+          `${formatHM(selectedStartFloat)} — ${formatHM(endFloat)} (${hours} год)`;
+      } else {
+        document.getElementById("selectedRangeText").textContent = "Оберіть час";
+      }
+
+      return net;
+    }
+
+    function isRangeFree(startFloat, hours) {
+      const endFloat = startFloat + hours;
+      if (endFloat > 21) return false;
+      for (let t = startFloat; t < endFloat - 0.001; t += 0.5) {
+        const slotKey = `${formatHM(t)}-${formatHM(t + 0.5)}`;
+        if (busySlotsSet.has(slotKey)) {
+          return false;
+        }
+      }
+      return true;
+    }
+
+    function renderSlots() {
+      const hours = Number(hoursSelect.value || 1);
+      slotsGrid.innerHTML = "";
+
+      if (selectedStartFloat !== null && !isRangeFree(selectedStartFloat, hours)) {
+        selectedStartFloat = null;
+      }
+
+      for (let t = 9; t < 21; t += 0.5) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "slot-btn";
+        btn.textContent = formatHM(t);
+
+        const free = isRangeFree(t, hours);
+        btn.disabled = !free;
+
+        if (selectedStartFloat !== null && Math.abs(selectedStartFloat - t) < 0.001) {
+          btn.classList.add("selected");
+        }
+
+        btn.addEventListener("click", () => {
+          selectedStartFloat = t;
+          renderSlots();
+          calculatePrice();
+        });
+
+        slotsGrid.appendChild(btn);
+      }
+
+      calculatePrice();
+    }
+
+    async function loadAvailability() {
+      const dateVal = dateInput.value;
+      if (!dateVal) return;
+
+      setStatus("Перевіряємо вільний час...");
+      try {
+        const res = await fetch(EXEC_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "check_availability",
+            hall: selectedHall,
+            date: dateVal
+          })
+        });
+        const data = await res.json();
+        busySlotsSet = new Set(Array.isArray(data.busySlots) ? data.busySlots : []);
+        setStatus("");
+      } catch (err) {
+        busySlotsSet = new Set();
+        setStatus("Не вдалося оновити зайняті слоти, спробуйте ще раз.");
+      }
+      renderSlots();
+    }
+
+    function renderActiveBooking() {
+      const card = document.getElementById("activeBookingCard");
+      const textEl = document.getElementById("activeBookingText");
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) {
+        card.style.display = "none";
+        return;
+      }
+
+      const b = JSON.parse(raw);
+      const mapsLink = b.maps_url
+        ? `<br><a href="${b.maps_url}" target="_blank" rel="noopener noreferrer">Карта проїзду (Google Maps)</a>`
+        : "";
+      const addrLine = b.address ? `<br>Місце: ${b.address}` : "";
+
+      textEl.innerHTML =
+        `Зал: <strong>${b.hall_title || ""}</strong><br>` +
+        `Дата: <strong>${b.date || ""}</strong><br>` +
+        `Час: <strong>${b.start_time || ""} — ${b.end_time || ""}</strong><br>` +
+        `Сума: <strong>${b.total_price || ""} грн</strong>` +
+        addrLine +
+        mapsLink;
+
+      card.style.display = "block";
+    }
+
+    document.querySelectorAll(".choice-btn[data-hall]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".choice-btn[data-hall]").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        selectedHall = btn.dataset.hall;
+        selectedHallTitle = btn.dataset.title;
+        selectedStartFloat = null;
+        loadAvailability();
+      });
+    });
+
+    dateInput.addEventListener("change", () => {
+      selectedStartFloat = null;
+      loadAvailability();
+    });
+    hoursSelect.addEventListener("change", renderSlots);
+    guestsInput.addEventListener("input", calculatePrice);
+    discountSelect.addEventListener("change", calculatePrice);
+
+    document.getElementById("submitBookingBtn").addEventListener("click", async () => {
+      const dateVal = dateInput.value;
+      const hours = Number(hoursSelect.value || 1);
+      const guests = Math.max(1, Number(guestsInput.value || 1));
+      const clientName = document.getElementById("clientName").value.trim();
+      const clientPhone = document.getElementById("clientPhone").value.trim();
+      const discountOpt = discountSelect.options[discountSelect.selectedIndex];
+      const discountLabel = discountOpt ? discountOpt.dataset.label : "Без знижки";
+
+      if (!dateVal) {
+        setStatus("Оберіть дату зйомки.");
+        return;
+      }
+      if (selectedStartFloat === null) {
+        setStatus("Оберіть час початку зйомки.");
+        return;
+      }
+      if (!clientName || !clientPhone) {
+        setStatus("Заповніть ім'я та телефон.");
+        return;
+      }
+
+      const totalPrice = calculatePrice();
+      const startHM = formatHM(selectedStartFloat);
+      const endHM = formatHM(selectedStartFloat + hours);
+      const tgUser = getTgUserData();
+      const submitBtn = document.getElementById("submitBookingBtn");
+
+      submitBtn.disabled = true;
+      setStatus("Створюємо бронювання...");
+
+      try {
+        const res = await fetch(EXEC_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "create_booking",
+            hall: selectedHall,
+            hall_title: selectedHallTitle,
+            date: dateVal,
+            start_time: startHM,
+            end_time: endHM,
+            hours: hours,
+            guests: guests,
+            discount_label: discountLabel,
+            total_price: totalPrice,
+            client_name: clientName,
+            client_phone: clientPhone,
+            tg_username: tgUser.tg_username,
+            tg_chat_id: tgUser.tg_chat_id,
+            tg_user_id: tgUser.tg_user_id
+          })
+        });
+
+        const data = await res.json();
+        if (!data.ok) {
+          setStatus("Помилка: " + (data.error || "не вдалося створити бронювання"));
+          await loadAvailability();
+          return;
+        }
+
+        const record = {
+          eventId: data.eventId,
+          hall: selectedHall,
+          hall_title: data.hall_title || selectedHallTitle,
+          date: data.date || dateVal,
+          start_time: data.start_time || startHM,
+          end_time: data.end_time || endHM,
+          total_price: data.total_price !== "" ? data.total_price : totalPrice,
+          address: data.address || "",
+          maps_url: data.maps_url || "",
+          client_name: clientName
+        };
+
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(record));
+        renderActiveBooking();
+        setStatus("Бронювання успішно оформлено!");
+        await loadAvailability();
+      } catch (err) {
+        setStatus("Помилка з'єднання під час бронювання.");
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+
+    document.getElementById("cancelBookingBtn").addEventListener("click", async () => {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      const b = JSON.parse(raw);
+      const tgUser = getTgUserData();
+      const cancelBtn = document.getElementById("cancelBookingBtn");
+
+      cancelBtn.disabled = true;
+      setStatus("Скасовуємо бронювання...");
+
+      try {
+        const res = await fetch(EXEC_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "cancel_booking",
+            event_id: b.eventId,
+            hall: b.hall,
+            hall_title: b.hall_title,
+            date: b.date,
+            start_time: b.start_time,
+            end_time: b.end_time,
+            client_name: b.client_name,
+            tg_chat_id: tgUser.tg_chat_id,
+            tg_user_id: tgUser.tg_user_id
+          })
+        });
+        const data = await res.json();
+        if (data.ok) {
+          localStorage.removeItem(STORAGE_KEY);
+          renderActiveBooking();
+          setStatus("Бронювання скасовано.");
+          await loadAvailability();
+        } else {
+          setStatus("Не вдалося скасувати: " + (data.error || ""));
+        }
+      } catch (err) {
+        setStatus("Помилка з'єднання під час скасування.");
+      } finally {
+        cancelBtn.disabled = false;
+      }
+    });
+
+    // Ініціалізація
+    const today = new Date();
+    const yyyy = today.getFullYear();
+    const mm = String(today.getMonth() + 1).padStart(2, "0");
+    const dd = String(today.getDate()).padStart(2, "0");
+    dateInput.value = `${yyyy}-${mm}-${dd}`;
+
+    renderActiveBooking();
+    loadAvailability();
+  </script>
+</body>
+</html>
