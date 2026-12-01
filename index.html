@@ -54,18 +54,47 @@
       margin-bottom: 4px;
     }
 
+    .header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
     h1 {
       font-size: 26px;
       font-weight: 400;
       letter-spacing: 0.02em;
       text-transform: uppercase;
-      margin: 0 0 12px;
+      margin: 0;
       line-height: 1.15;
+    }
+
+    .back-arrow-btn {
+      display: none;
+      width: 30px;
+      height: 30px;
+      flex-shrink: 0;
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--text);
+      font-family: inherit;
+      font-size: 14px;
+      line-height: 1;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .back-arrow-btn.visible {
+      display: inline-flex;
     }
 
     .progress-track {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(2, 1fr);
       gap: 4px;
       height: 3px;
       margin-bottom: 14px;
@@ -205,14 +234,14 @@
       color: var(--text);
     }
 
-    .time-grid {
+    .two-col-row {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
       min-width: 0;
     }
 
-    .time-grid > div {
+    .two-col-row > div {
       min-width: 0;
     }
 
@@ -288,15 +317,23 @@
       position: relative;
       z-index: 2;
       line-height: 1;
+      display: inline-flex;
     }
 
-    .slot-cell.full-busy .slot-text {
+    .slot-text .part-left,
+    .slot-text .part-right {
+      display: inline-block;
+    }
+
+    .slot-text .part-left.selected,
+    .slot-text .part-right.selected {
+      color: var(--accent-text);
+    }
+
+    .slot-text .part-left.busy,
+    .slot-text .part-right.busy {
       color: var(--busy-text);
       text-decoration: line-through;
-    }
-
-    .slot-cell.full-selected .slot-text {
-      color: var(--accent-text);
     }
 
     .price-preview {
@@ -401,12 +438,14 @@
 <body>
   <div class="container">
     <div class="eyebrow">RAYS PHOTO STUDIO</div>
-    <h1>Бронювання залу</h1>
+    <div class="header-row">
+      <h1 id="pageTitle">Бронювання залу</h1>
+      <button type="button" class="back-arrow-btn" id="backArrowBtn" aria-label="Назад">←</button>
+    </div>
 
     <div class="progress-track" id="progressTrack" aria-hidden="true">
       <div class="progress-seg active" data-seg="1"></div>
       <div class="progress-seg" data-seg="2"></div>
-      <div class="progress-seg" data-seg="3"></div>
     </div>
 
     <div id="step1" class="step active">
@@ -437,8 +476,8 @@
       </div>
 
       <div class="section">
-        <span class="label">Час оренди (09:00–21:00, мін. 1 год)</span>
-        <div class="time-grid">
+        <span class="label">Час оренди (09:00–21:00; мін. 1 год)</span>
+        <div class="two-col-row">
           <div class="select-wrap">
             <select id="startSelect" aria-label="Час початку"></select>
           </div>
@@ -455,11 +494,11 @@
         <div class="time-table" id="timeTable"></div>
 
         <div class="price-preview" id="pricePreview">
-          <span class="rate-compact" id="rateDetails">1–2 год — 1 100 грн/год</span>
+          <span class="rate-compact" id="rateDetails">1–2 год: 1 100 грн/год</span>
           <span class="amount" id="totalAmountPreview">1 100 грн</span>
         </div>
         <div class="hint-note">
-          1–2 год — 1 100 грн/год · 3–4 год — 1 000 грн/год · 5+ год — 900 грн/год<br>
+          1–2 год: 1 100 грн/год; 3–4 год: 1 000 грн/год; 5+ год: 900 грн/год;<br>
           +30% до 09:00 та після 21:00.
         </div>
       </div>
@@ -470,40 +509,30 @@
 
     <div id="step2" class="step">
       <div class="section">
-        <button type="button" class="btn-secondary" id="backToStep1Btn" style="margin-top:0; margin-bottom:14px;">← Назад</button>
-
-        <div class="field-group">
-          <label class="label" for="guestsCount">Відвідувачів (до 5 осіб — без доплати)</label>
-          <input type="number" id="guestsCount" min="1" max="30" value="2" />
-          <div class="hint-note">+100 грн/год за кожного відвідувача починаючи з 6-го.</div>
-        </div>
-
-        <div class="field-group">
-          <label class="label" for="discountSelect">Знижка / програма лояльності</label>
-          <div class="select-wrap">
-            <select id="discountSelect">
-              <option value="none" data-percent="0" data-min-hours="1">Без знижки</option>
-              <option value="loyalty_10" data-percent="10" data-min-hours="2">Постійний (6–9г) — 10% (від 2г)</option>
-              <option value="loyalty_15" data-percent="15" data-min-hours="2">Постійний (10–15г) — 15% (від 2г)</option>
-              <option value="loyalty_20" data-percent="20" data-min-hours="2">Постійний (16+г) — 20% (від 2г)</option>
-              <option value="ubd_20" data-percent="20" data-min-hours="1">УБД — 20% (за посвідченням)</option>
-              <option value="bday_20" data-percent="20" data-min-hours="1">День народження — 20% (за документом)</option>
-            </select>
+        <div class="two-col-row field-group">
+          <div>
+            <label class="label" for="guestsCount">Гості (до 5 без доплати)</label>
+            <input type="number" id="guestsCount" min="1" max="30" value="2" />
           </div>
-          <div class="hint-note" id="discountNote"></div>
+          <div>
+            <label class="label" for="discountSelect">Знижка</label>
+            <div class="select-wrap">
+              <select id="discountSelect">
+                <option value="none" data-percent="0" data-min-hours="1">Без знижки</option>
+                <option value="loyalty_10" data-percent="10" data-min-hours="2">Постійний (6–9г) — 10% (від 2г)</option>
+                <option value="loyalty_15" data-percent="15" data-min-hours="2">Постійний (10–15г) — 15% (від 2г)</option>
+                <option value="loyalty_20" data-percent="20" data-min-hours="2">Постійний (16+г) — 20% (від 2г)</option>
+                <option value="ubd_20" data-percent="20" data-min-hours="1">УБД — 20% (за посвідченням)</option>
+                <option value="bday_20" data-percent="20" data-min-hours="1">День народження — 20% (за документом)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="hint-note" style="margin-top:-6px; margin-bottom:12px;">
+          +100 грн/год за кожного гостя з 6-го; <span id="discountNote"></span>
         </div>
 
         <div class="summary-box" id="summaryBoxStep2"></div>
-
-        <button type="button" class="btn-primary" id="toStep3Btn">Перейти до оплати</button>
-      </div>
-    </div>
-
-    <div id="step3" class="step">
-      <div class="section">
-        <button type="button" class="btn-secondary" id="backToStep2Btn" style="margin-top:0; margin-bottom:14px;">← Назад</button>
-
-        <div class="summary-box" id="summaryBoxStep3"></div>
 
         <div class="field-group">
           <label class="label" for="clientName">Ім'я</label>
@@ -517,7 +546,7 @@
         </div>
 
         <button type="button" class="btn-primary" id="payBtn">Сплатити</button>
-        <div class="status" id="status3"></div>
+        <div class="status" id="status2"></div>
       </div>
     </div>
   </div>
@@ -527,7 +556,6 @@
     if (tg) tg.expand();
 
     const AVAILABILITY_URL = "https://script.google.com/macros/s/AKfycbz9qTGcxB4FaH3qRj9qRjFWHiv10MsjgpOx1aw1J5QHzxrS8x0ccHE_KK3eKiFILfdicw/exec";
-    const MAKE_BOOKING_URL = "https://hook.eu1.make.com/od3b3co8mr71bl85oz4eml4sd4nodfhh";
     const MONOBANK_JAR_URL = "https://send.monobank.ua/8r3ncCu1DP";
 
     const CYCLORAMA_IMG = "";
@@ -542,6 +570,8 @@
     let selectedHallTitle = "Зал 1 — Циклорама";
     let busyHalfHours = [];
 
+    const pageTitleEl = document.getElementById("pageTitle");
+    const backArrowBtn = document.getElementById("backArrowBtn");
     const progressSegs = document.querySelectorAll(".progress-seg");
     const imgCyclorama = document.getElementById("imgCyclorama");
     const imgInterior = document.getElementById("imgInterior");
@@ -552,19 +582,14 @@
     const rateDetailsEl = document.getElementById("rateDetails");
     const totalAmountPreviewEl = document.getElementById("totalAmountPreview");
     const status1 = document.getElementById("status1");
-    const status3 = document.getElementById("status3");
+    const status2 = document.getElementById("status2");
     const toStep2Btn = document.getElementById("toStep2Btn");
-    const toStep3Btn = document.getElementById("toStep3Btn");
-    const backToStep1Btn = document.getElementById("backToStep1Btn");
-    const backToStep2Btn = document.getElementById("backToStep2Btn");
     const step1El = document.getElementById("step1");
     const step2El = document.getElementById("step2");
-    const step3El = document.getElementById("step3");
     const guestsCountInput = document.getElementById("guestsCount");
     const discountSelect = document.getElementById("discountSelect");
     const discountNoteEl = document.getElementById("discountNote");
     const summaryBoxStep2 = document.getElementById("summaryBoxStep2");
-    const summaryBoxStep3 = document.getElementById("summaryBoxStep3");
     const clientNameInput = document.getElementById("clientName");
     const clientPhoneInput = document.getElementById("clientPhone");
     const sharePhoneBtn = document.getElementById("sharePhoneBtn");
@@ -573,7 +598,9 @@
     function setActiveStep(stepNum) {
       step1El.classList.toggle("active", stepNum === 1);
       step2El.classList.toggle("active", stepNum === 2);
-      step3El.classList.toggle("active", stepNum === 3);
+
+      pageTitleEl.textContent = stepNum === 2 ? "Оплата" : "Бронювання залу";
+      backArrowBtn.classList.toggle("visible", stepNum === 2);
 
       progressSegs.forEach(function(seg) {
         seg.classList.toggle("active", Number(seg.dataset.seg) === stepNum);
@@ -599,9 +626,9 @@
     }
 
     function getTierLabelCompact(hours) {
-      if (hours >= 5) return "5+ год — 900 грн/год";
-      if (hours >= 3) return "3–4 год — 1 000 грн/год";
-      return "1–2 год — 1 100 грн/год";
+      if (hours >= 5) return "5+ год: 900 грн/год";
+      if (hours >= 3) return "3–4 год: 1 000 грн/год";
+      return "1–2 год: 1 100 грн/год";
     }
 
     function calculatePricing(hours) {
@@ -667,11 +694,11 @@
 
       let html =
         "<div><strong>" + selectedHallTitle + "</strong></div>" +
-        "<div>Дата: " + dateVal + " · " + formatTimeFromFloat(range.startVal) + "–" + formatTimeFromFloat(range.endVal) + " (" + hours + "г)</div>" +
-        "<div>Тариф: " + formatMoney(price.baseRate) + "/г × " + hours + "г = " + formatMoney(price.baseCost) + "</div>";
+        "<div>Дата: " + dateVal + "; " + formatTimeFromFloat(range.startVal) + "–" + formatTimeFromFloat(range.endVal) + " (" + hours + " год)</div>" +
+        "<div>Тариф: " + formatMoney(price.baseRate) + "/год × " + hours + " год = " + formatMoney(price.baseCost) + "</div>";
 
       if (price.extraGuests > 0) {
-        html += "<div>Гості (" + price.guests + ", +" + price.extraGuests + " понад 5): +" + formatMoney(price.extraGuestsCost) + "</div>";
+        html += "<div>Гості (" + price.guests + "; +" + price.extraGuests + " понад 5): +" + formatMoney(price.extraGuestsCost) + "</div>";
       }
 
       if (price.appliedPercent > 0) {
@@ -681,7 +708,6 @@
       html += "<div class='summary-total'><span>До сплати:</span><strong>" + formatMoney(price.total) + "</strong></div>";
 
       summaryBoxStep2.innerHTML = html;
-      summaryBoxStep3.innerHTML = html;
       payBtn.textContent = "Сплатити · " + formatMoney(price.total);
     }
 
@@ -879,9 +905,6 @@
         const cell = document.createElement("div");
         cell.className = "slot-cell";
 
-        if (leftBusy && rightBusy) cell.classList.add("full-busy");
-        else if (leftSel && rightSel) cell.classList.add("full-selected");
-
         const leftHalf = document.createElement("span");
         leftHalf.className = "slot-half left";
         if (leftBusy) leftHalf.classList.add("busy");
@@ -892,9 +915,33 @@
         if (rightBusy) rightHalf.classList.add("busy");
         else if (rightSel) rightHalf.classList.add("selected");
 
+        const hStr = String(h).padStart(2, "0");
         const txt = document.createElement("span");
         txt.className = "slot-text";
-        txt.textContent = String(h).padStart(2, "0") + ":00";
+
+        const pLeft = document.createElement("span");
+        pLeft.className = "part-left";
+        pLeft.textContent = hStr;
+        if (leftBusy) pLeft.classList.add("busy");
+        else if (leftSel) pLeft.classList.add("selected");
+
+        const pColon = document.createElement("span");
+        pColon.textContent = ":";
+        if (leftBusy && rightBusy) {
+          pColon.style.color = "var(--busy-text)";
+        } else if (leftSel && rightSel) {
+          pColon.style.color = "var(--accent-text)";
+        }
+
+        const pRight = document.createElement("span");
+        pRight.className = "part-right";
+        pRight.textContent = "00";
+        if (rightBusy) pRight.classList.add("busy");
+        else if (rightSel) pRight.classList.add("selected");
+
+        txt.appendChild(pLeft);
+        txt.appendChild(pColon);
+        txt.appendChild(pRight);
 
         cell.appendChild(leftHalf);
         cell.appendChild(rightHalf);
@@ -979,21 +1026,12 @@
       }
 
       renderStep2Summary();
+      status2.textContent = "";
       setActiveStep(2);
     });
 
-    backToStep1Btn.addEventListener("click", function() {
+    backArrowBtn.addEventListener("click", function() {
       setActiveStep(1);
-    });
-
-    toStep3Btn.addEventListener("click", function() {
-      renderStep2Summary();
-      setActiveStep(3);
-      status3.textContent = "";
-    });
-
-    backToStep2Btn.addEventListener("click", function() {
-      setActiveStep(2);
     });
 
     sharePhoneBtn.addEventListener("click", function() {
@@ -1004,13 +1042,13 @@
             : null;
           if (shared && phone) {
             clientPhoneInput.value = phone.startsWith("+") ? phone : "+" + phone;
-            status3.textContent = "Номер отримано з Telegram.";
+            status2.textContent = "Номер отримано з Telegram.";
           } else {
-            status3.textContent = "Якщо номер не підставився, введіть вручну.";
+            status2.textContent = "Якщо номер не підставився, введіть вручну.";
           }
         });
       } else {
-        status3.textContent = "Введіть номер телефону вручну у полі вище.";
+        status2.textContent = "Введіть номер телефону вручну у полі вище.";
       }
     });
 
@@ -1030,15 +1068,15 @@
       const endVal = range.endVal;
 
       if (!nameVal) {
-        status3.textContent = "Вкажіть ваше ім'я.";
+        status2.textContent = "Вкажіть ваше ім'я.";
         return;
       }
       if (!phoneVal) {
-        status3.textContent = "Вкажіть номер телефону або поділіться ним.";
+        status2.textContent = "Вкажіть номер телефону або поділіться ним.";
         return;
       }
       if (!dateVal || Number.isNaN(startVal) || Number.isNaN(endVal) || endVal - startVal < MIN_BOOKING_HOURS - 0.001) {
-        status3.textContent = "Мінімальний час бронювання — 1 година.";
+        status2.textContent = "Мінімальний час бронювання — 1 година.";
         return;
       }
 
@@ -1046,7 +1084,7 @@
       const pricing = calculatePricing(hours);
 
       payBtn.disabled = true;
-      status3.textContent = "Створюємо бронювання та відкриваємо оплату...";
+      status2.textContent = "Створюємо бронювання та відкриваємо оплату...";
 
       const tgUser = tg && tg.initDataUnsafe ? tg.initDataUnsafe.user : null;
 
@@ -1084,34 +1122,17 @@
         }
 
         if (calData && calData.ok === false) {
-          status3.textContent = "Помилка запису в календар: " + (calData.error || "перевірте налаштування скрипта");
+          status2.textContent = "Помилка запису в календар: " + (calData.error || "перевірте налаштування скрипта");
           payBtn.disabled = false;
           return;
         }
 
         const paymentComment = "RAYS " + selectedHallTitle + " " + dateVal + " " + formatTimeFromFloat(startVal) + "-" + formatTimeFromFloat(endVal) + " (" + nameVal + ")";
-        let paymentUrl = buildMonobankPaymentUrl(pricing.total, paymentComment);
-
-        if (MAKE_BOOKING_URL) {
-          try {
-            const mkRes = await fetch(MAKE_BOOKING_URL, {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify(payload)
-            });
-            if (mkRes.ok) {
-              const mkText = await mkRes.text();
-              try {
-                const mkData = JSON.parse(mkText);
-                if (mkData.payment_url) paymentUrl = mkData.payment_url;
-              } catch (_) {}
-            }
-          } catch (_) {}
-        }
+        const paymentUrl = buildMonobankPaymentUrl(pricing.total, paymentComment);
 
         await loadAvailability();
 
-        status3.textContent = "Бронювання створено! До сплати: " + formatMoney(pricing.total) + ". Переходимо до Monobank...";
+        status2.textContent = "Бронювання створено! До сплати: " + formatMoney(pricing.total) + ". Переходимо до Monobank...";
 
         if (tg && typeof tg.openLink === "function") {
           tg.openLink(paymentUrl);
@@ -1119,7 +1140,7 @@
           window.location.href = paymentUrl;
         }
       } catch (_) {
-        status3.textContent = "Помилка з'єднання. Спробуйте ще раз.";
+        status2.textContent = "Помилка з'єднання. Спробуйте ще раз.";
         payBtn.disabled = false;
       }
     });
