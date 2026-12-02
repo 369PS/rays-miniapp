@@ -383,6 +383,9 @@
     }
 
     .btn-secondary {
+      display: flex;
+      align-items: center;
+      justify-content: center;
       width: 100%;
       height: 42px;
       margin-top: 8px;
@@ -394,12 +397,55 @@
       font-weight: 400;
       letter-spacing: 0.08em;
       text-transform: uppercase;
+      text-decoration: none;
       cursor: pointer;
     }
 
-    .btn-primary:disabled {
+    .btn-primary:disabled,
+    .btn-secondary:disabled {
       opacity: 0.45;
       cursor: not-allowed;
+    }
+
+    .active-booking-card {
+      display: none;
+      border: 1px solid var(--text);
+      padding: 12px;
+      margin-bottom: 14px;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .active-booking-card.visible {
+      display: block;
+    }
+
+    .active-booking-header {
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .active-booking-card a {
+      color: var(--text);
+      text-decoration: underline;
+    }
+
+    .btn-cancel-booking {
+      width: 100%;
+      height: 38px;
+      margin-top: 10px;
+      background: transparent;
+      color: #A61B1B;
+      border: 1px solid #A61B1B;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 400;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
     }
 
     .field-group {
@@ -447,6 +493,12 @@
     <div class="progress-track" id="progressTrack" aria-hidden="true">
       <div class="progress-seg active" data-seg="1"></div>
       <div class="progress-seg" data-seg="2"></div>
+    </div>
+
+    <div class="active-booking-card" id="activeBookingCard">
+      <div class="active-booking-header">Бронь актуальна</div>
+      <div id="activeBookingDetails"></div>
+      <button type="button" class="btn-cancel-booking" id="cancelBookingBtn">Скасувати бронювання</button>
     </div>
 
     <div id="step1" class="step active">
@@ -505,6 +557,7 @@
       </div>
 
       <button type="button" class="btn-primary" id="toStep2Btn">Забронювати</button>
+      <a class="btn-secondary" id="adminContactBtn" href="https://t.me/paeta_sergey" target="_blank" rel="noopener noreferrer">Зв'язатися з адміністратором</a>
       <div class="status" id="status1"></div>
     </div>
 
@@ -560,6 +613,8 @@
 
     const AVAILABILITY_URL = "https://script.google.com/macros/s/AKfycbz9qTGcxB4FaH3qRj9qRjFWHiv10MsjgpOx1aw1J5QHzxrS8x0ccHE_KK3eKiFILfdicw/exec";
     const MONOBANK_JAR_URL = "https://send.monobank.ua/8r3ncCu1DP";
+    const ADMIN_TELEGRAM_URL = "https://t.me/paeta_sergey";
+    const ACTIVE_BOOKING_STORAGE_KEY = "rays_active_booking_v1";
 
     const CYCLORAMA_IMG = "";
     const INTERIOR_IMG = "";
@@ -576,6 +631,10 @@
     const pageTitleEl = document.getElementById("pageTitle");
     const backArrowBtn = document.getElementById("backArrowBtn");
     const progressSegs = document.querySelectorAll(".progress-seg");
+    const activeBookingCard = document.getElementById("activeBookingCard");
+    const activeBookingDetails = document.getElementById("activeBookingDetails");
+    const cancelBookingBtn = document.getElementById("cancelBookingBtn");
+    const adminContactBtn = document.getElementById("adminContactBtn");
     const imgCyclorama = document.getElementById("imgCyclorama");
     const imgInterior = document.getElementById("imgInterior");
     const dateInput = document.getElementById("bookingDate");
@@ -597,6 +656,84 @@
     const clientPhoneInput = document.getElementById("clientPhone");
     const sharePhoneBtn = document.getElementById("sharePhoneBtn");
     const payBtn = document.getElementById("payBtn");
+
+    if (adminContactBtn) {
+      adminContactBtn.href = ADMIN_TELEGRAM_URL;
+      adminContactBtn.addEventListener("click", function(e) {
+        if (tg && typeof tg.openTelegramLink === "function") {
+          e.preventDefault();
+          tg.openTelegramLink(ADMIN_TELEGRAM_URL);
+        }
+      });
+    }
+
+    function renderActiveBookingCard() {
+      const raw = localStorage.getItem(ACTIVE_BOOKING_STORAGE_KEY);
+      if (!raw) {
+        activeBookingCard.classList.remove("visible");
+        return;
+      }
+      try {
+        const booking = JSON.parse(raw);
+        let html =
+          "<div><strong>" + (booking.hall_title || "") + "</strong></div>" +
+          "<div>Дата: " + (booking.date || "") + " · Час: " + (booking.start_time || "") + "–" + (booking.end_time || "") + "</div>" +
+          "<div>Сума: " + formatMoney(booking.total_price || 0) + "</div>";
+        if (booking.address) {
+          html += "<div>Місце: " + booking.address + "</div>";
+        }
+        if (booking.maps_url) {
+          html += "<div><a href='" + booking.maps_url + "' target='_blank' rel='noopener noreferrer'>Відкрити на Google Картах</a></div>";
+        }
+        activeBookingDetails.innerHTML = html;
+        activeBookingCard.classList.add("visible");
+      } catch (_) {
+        activeBookingCard.classList.remove("visible");
+      }
+    }
+
+    cancelBookingBtn.addEventListener("click", async function() {
+      const raw = localStorage.getItem(ACTIVE_BOOKING_STORAGE_KEY);
+      if (!raw) return;
+      const booking = JSON.parse(raw);
+      const tgUser = tg && tg.initDataUnsafe ? tg.initDataUnsafe.user : null;
+
+      cancelBookingBtn.disabled = true;
+      cancelBookingBtn.textContent = "Скасовуємо...";
+
+      try {
+        const res = await fetch(AVAILABILITY_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "cancel_booking",
+            event_id: booking.eventId,
+            hall: booking.hall,
+            hall_title: booking.hall_title,
+            date: booking.date,
+            start_time: booking.start_time,
+            end_time: booking.end_time,
+            client_name: booking.client_name,
+            tg_chat_id: tgUser ? tgUser.id : null,
+            tg_user_id: tgUser ? tgUser.id : null
+          })
+        });
+        const data = await res.json();
+        if (data && data.ok) {
+          localStorage.removeItem(ACTIVE_BOOKING_STORAGE_KEY);
+          renderActiveBookingCard();
+          status1.textContent = "Бронь не актуальна (скасовано).";
+          await loadAvailability();
+        } else {
+          status1.textContent = "Не вдалося скасувати бронювання.";
+        }
+      } catch (_) {
+        status1.textContent = "Помилка з'єднання при скасуванні.";
+      } finally {
+        cancelBookingBtn.disabled = false;
+        cancelBookingBtn.textContent = "Скасувати бронювання";
+      }
+    });
 
     function initGuestsSelect() {
       guestsSelect.innerHTML = "";
@@ -1057,17 +1194,25 @@
       setActiveStep(1);
     });
 
+    function extractContactPhone(eventData) {
+      if (!eventData) return "";
+      const c1 = eventData.responseUnsafe && eventData.responseUnsafe.contact ? eventData.responseUnsafe.contact.phone_number : "";
+      const c2 = eventData.contact ? eventData.contact.phone_number : "";
+      const c3 = eventData.phone_number || "";
+      const raw = String(c1 || c2 || c3 || "").trim();
+      if (!raw) return "";
+      return raw.startsWith("+") ? raw : "+" + raw;
+    }
+
     sharePhoneBtn.addEventListener("click", function() {
       if (tg && typeof tg.requestContact === "function") {
         tg.requestContact(function(shared, eventData) {
-          const phone = eventData && eventData.responseUnsafe && eventData.responseUnsafe.contact
-            ? eventData.responseUnsafe.contact.phone_number
-            : null;
+          const phone = extractContactPhone(eventData);
           if (shared && phone) {
-            clientPhoneInput.value = phone.startsWith("+") ? phone : "+" + phone;
-            status2.textContent = "Номер отримано з Telegram.";
+            clientPhoneInput.value = phone;
+            status2.textContent = "Номер отримано з Telegram: " + phone;
           } else {
-            status2.textContent = "Якщо номер не підставився, введіть вручну.";
+            status2.textContent = "Telegram не повернув номер автоматично — введіть його вручну у полі вище.";
           }
         });
       } else {
@@ -1095,7 +1240,7 @@
         return;
       }
       if (!phoneVal) {
-        status2.textContent = "Вкажіть номер телефону або поділіться ним.";
+        status2.textContent = "Вкажіть номер телефону вручну або перевірте підстановку з Telegram.";
         return;
       }
       if (!dateVal || Number.isNaN(startVal) || Number.isNaN(endVal) || endVal - startVal < MIN_BOOKING_HOURS - 0.001) {
@@ -1126,6 +1271,7 @@
         client_name: nameVal,
         client_phone: phoneVal,
         tg_user_id: tgUser ? tgUser.id : null,
+        tg_chat_id: tgUser ? tgUser.id : null,
         tg_username: tgUser ? tgUser.username : null
       };
 
@@ -1150,12 +1296,29 @@
           return;
         }
 
+        if (calData && calData.ok) {
+          localStorage.setItem(ACTIVE_BOOKING_STORAGE_KEY, JSON.stringify({
+            eventId: calData.eventId,
+            hall: selectedHall,
+            hall_title: calData.hall_title || selectedHallTitle,
+            date: calData.date || formatDisplayDate(dateVal),
+            start_time: calData.start_time || formatTimeFromFloat(startVal),
+            end_time: calData.end_time || formatTimeFromFloat(endVal),
+            total_price: calData.total_price !== undefined ? calData.total_price : pricing.total,
+            address: calData.address || "",
+            maps_url: calData.maps_url || "",
+            client_name: nameVal
+          }));
+          renderActiveBookingCard();
+        }
+
         const paymentComment = "RAYS " + selectedHallTitle + " " + formatDisplayDate(dateVal) + " " + formatTimeFromFloat(startVal) + "-" + formatTimeFromFloat(endVal) + " (" + nameVal + ")";
         const paymentUrl = buildMonobankPaymentUrl(pricing.total, paymentComment);
 
         await loadAvailability();
 
         status2.textContent = "Бронювання створено! До сплати: " + formatMoney(pricing.total) + ". Переходимо до Monobank...";
+        payBtn.disabled = false;
 
         if (tg && typeof tg.openLink === "function") {
           tg.openLink(paymentUrl);
@@ -1171,6 +1334,7 @@
     initGuestsSelect();
     initImages();
     autofillTelegramUser();
+    renderActiveBookingCard();
     populateStartHours();
     loadAvailability();
   </script>
