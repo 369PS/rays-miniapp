@@ -147,6 +147,40 @@
       transition: background 0.15s, color 0.15s;
     }
 
+    .hall-both-btn {
+      grid-column: 1 / -1;
+      background: transparent;
+      border: 1px solid var(--text);
+      color: var(--text);
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .hall-both-btn.active {
+      background: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .hall-both-title {
+      font-size: 12px;
+      font-weight: 400;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .hall-both-tag {
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      opacity: 0.75;
+    }
+
     .hall-thumb {
       width: 100%;
       height: 100px;
@@ -522,6 +556,7 @@
       <div class="active-booking-header">Бронь актуальна</div>
       <div id="activeBookingDetails"></div>
       <button type="button" class="btn-cancel-booking" id="cancelBookingBtn">Скасувати бронювання</button>
+      <a class="btn-secondary" id="activeCancelContactBtn" href="https://t.me/tiasko_yulia" target="_blank" rel="noopener noreferrer">Зв'язатися з адміністратором</a>
     </div>
 
     <div id="step1" class="step active">
@@ -542,6 +577,11 @@
               <span class="hall-num">Зал 2</span>
               <span class="hall-name">Інтер'єр</span>
             </span>
+          </button>
+
+          <button type="button" class="hall-both-btn" id="bothHallsBtn" data-hall="both" data-hall-title="Обидва зали (Циклорама + Інтер'єр)">
+            <span class="hall-both-title">Обидва зали — Циклорама + Інтер'єр</span>
+            <span class="hall-both-tag">×2 зали</span>
           </button>
         </div>
       </div>
@@ -661,7 +701,10 @@
     const activeBookingCard = document.getElementById("activeBookingCard");
     const activeBookingDetails = document.getElementById("activeBookingDetails");
     const cancelBookingBtn = document.getElementById("cancelBookingBtn");
+    const activeCancelContactBtn = document.getElementById("activeCancelContactBtn");
     const adminContactBtn = document.getElementById("adminContactBtn");
+    const hallBtns = document.querySelectorAll(".hall-btn");
+    const bothHallsBtn = document.getElementById("bothHallsBtn");
     const imgCyclorama = document.getElementById("imgCyclorama");
     const imgInterior = document.getElementById("imgInterior");
     const dateInput = document.getElementById("bookingDate");
@@ -685,14 +728,32 @@
     const sharePhoneBtn = document.getElementById("sharePhoneBtn");
     const payBtn = document.getElementById("payBtn");
 
-    if (adminContactBtn) {
-      adminContactBtn.href = ADMIN_TELEGRAM_URL;
-      adminContactBtn.addEventListener("click", function(e) {
+    function bindTelegramLink(el) {
+      if (!el) return;
+      el.href = ADMIN_TELEGRAM_URL;
+      el.addEventListener("click", function(e) {
         if (tg && typeof tg.openTelegramLink === "function") {
           e.preventDefault();
           tg.openTelegramLink(ADMIN_TELEGRAM_URL);
         }
       });
+    }
+
+    bindTelegramLink(adminContactBtn);
+    bindTelegramLink(activeCancelContactBtn);
+
+    function syncHallButtonsState() {
+      const isBoth = selectedHall === "both";
+      hallBtns.forEach(function(b) {
+        b.classList.toggle("active", isBoth || b.dataset.hall === selectedHall);
+      });
+      if (bothHallsBtn) {
+        bothHallsBtn.classList.toggle("active", isBoth);
+      }
+    }
+
+    function getHallMultiplier() {
+      return selectedHall === "both" ? 2 : 1;
     }
 
     function renderActiveBookingCard() {
@@ -801,15 +862,17 @@
     }
 
     function getBaseHourlyRate(hours) {
-      if (hours >= 5) return 900;
-      if (hours >= 3) return 1000;
-      return 1100;
+      const mult = getHallMultiplier();
+      if (hours >= 5) return 900 * mult;
+      if (hours >= 3) return 1000 * mult;
+      return 1100 * mult;
     }
 
     function getTierLabelCompact(hours) {
-      if (hours >= 5) return "5+ год: 900 грн/год";
-      if (hours >= 3) return "3–4 год: 1 000 грн/год";
-      return "1–2 год: 1 100 грн/год";
+      const rate = getBaseHourlyRate(hours);
+      if (hours >= 5) return "5+ год: " + rate.toLocaleString("uk-UA") + " грн/год";
+      if (hours >= 3) return "3–4 год: " + rate.toLocaleString("uk-UA") + " грн/год";
+      return "1–2 год: " + rate.toLocaleString("uk-UA") + " грн/год";
     }
 
     function formatDisplayDate(isoDateStr) {
@@ -820,9 +883,10 @@
 
     function calculatePricing(hours) {
       const h = Math.max(MIN_BOOKING_HOURS, Number(hours) || 1);
+      const mult = getHallMultiplier();
       const baseRate = getBaseHourlyRate(h);
       const baseCost = baseRate * h;
-      const fullNoTierCost = STANDARD_HOURLY_RATE * h;
+      const fullNoTierCost = STANDARD_HOURLY_RATE * mult * h;
 
       const guests = Math.max(1, parseInt(guestsSelect.value, 10) || 1);
       const extraGuests = Math.max(0, guests - 5);
@@ -876,7 +940,7 @@
         : 1;
       const rate = getBaseHourlyRate(hours);
       const currentCost = rate * hours;
-      const fullCost = STANDARD_HOURLY_RATE * hours;
+      const fullCost = STANDARD_HOURLY_RATE * getHallMultiplier() * hours;
 
       rateDetailsEl.textContent = getTierLabelCompact(hours);
 
@@ -1198,15 +1262,23 @@
       populateStartHours();
     }
 
-    document.querySelectorAll(".hall-btn").forEach(function(btn) {
+    hallBtns.forEach(function(btn) {
       btn.addEventListener("click", function() {
-        document.querySelectorAll(".hall-btn").forEach(function(b) { b.classList.remove("active"); });
-        btn.classList.add("active");
         selectedHall = btn.dataset.hall;
         selectedHallTitle = btn.dataset.hallTitle;
+        syncHallButtonsState();
         loadAvailability();
       });
     });
+
+    if (bothHallsBtn) {
+      bothHallsBtn.addEventListener("click", function() {
+        selectedHall = bothHallsBtn.dataset.hall;
+        selectedHallTitle = bothHallsBtn.dataset.hallTitle;
+        syncHallButtonsState();
+        loadAvailability();
+      });
+    }
 
     dateInput.value = getLocalToday();
     dateInput.min = getLocalToday();
@@ -1384,6 +1456,7 @@
       }
     });
 
+    syncHallButtonsState();
     initGuestsSelect();
     initImages();
     autofillTelegramUser();
