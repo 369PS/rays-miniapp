@@ -909,15 +909,7 @@
         html += "<div>Доплата за гостей (+" + price.extraGuests + " понад 5): +" + formatMoney(price.extraGuestsCost) + "</div>";
       }
 
-      if (hours >= 3) {
-        html += "<div>Тариф: <span class='price-old'>" + formatMoney(price.fullNoTierCost) + "</span> " + formatMoney(price.baseRate) + "/год × " + hours + " год = " + formatMoney(price.baseCost) + "</div>";
-      } else {
-        html += "<div>Тариф: " + formatMoney(price.baseRate) + "/год × " + hours + " год = " + formatMoney(price.baseCost) + "</div>";
-      }
-
-      if (price.appliedPercent > 0) {
-        html += "<div>Знижка (" + price.appliedPercent + "%): −" + formatMoney(price.discountAmount) + "</div>";
-      }
+      html += "<div>Тариф: " + formatMoney(price.baseRate) + "/год × " + hours + " год = " + formatMoney(price.baseCost) + "</div>";
 
       const oldTotalHtml = price.hasAnySavings
         ? "<span class='price-old'>" + formatMoney(price.fullWithGuestsBeforeDiscount) + "</span>"
@@ -926,9 +918,7 @@
       html += "<div class='summary-total'><span>До сплати:</span><span class='summary-total-values'>" + oldTotalHtml + "<strong>" + formatMoney(price.total) + "</strong></span></div>";
 
       summaryBoxStep2.innerHTML = html;
-      payBtn.textContent = price.hasAnySavings
-        ? "Сплатити · " + formatMoney(price.total) + " (замість " + formatMoney(price.fullWithGuestsBeforeDiscount) + ")"
-        : "Сплатити · " + formatMoney(price.total);
+      payBtn.textContent = "Сплатити · " + formatMoney(price.total);
     }
 
     function formatTimeFromFloat(val) {
@@ -1343,12 +1333,10 @@
         });
 
         let calData = null;
-        if (calRes.ok) {
-          const calText = await calRes.text();
-          try {
-            calData = JSON.parse(calText);
-          } catch (_) {}
-        }
+        const calText = await calRes.text();
+        try {
+          calData = JSON.parse(calText);
+        } catch (_) {}
 
         if (calData && calData.ok === false) {
           status2.textContent = "Помилка запису в календар: " + (calData.error || "перевірте налаштування скрипта");
@@ -1356,22 +1344,26 @@
           return;
         }
 
-        if (calData && calData.ok) {
-          localStorage.setItem(ACTIVE_BOOKING_STORAGE_KEY, JSON.stringify({
-            eventId: calData.eventId,
-            hall: selectedHall,
-            hall_title: calData.hall_title || selectedHallTitle,
-            date: calData.date || formatDisplayDate(dateVal),
-            start_time: calData.start_time || formatTimeFromFloat(startVal),
-            end_time: calData.end_time || formatTimeFromFloat(endVal),
-            total_price: calData.total_price !== undefined ? calData.total_price : pricing.total,
-            address: calData.address || "",
-            maps_url: calData.maps_url || "",
-            client_name: nameVal,
-            client_phone: phoneVal
-          }));
-          renderActiveBookingCard();
+        if (!calData || !calData.ok) {
+          status2.textContent = "Помилка запису в календар: некоректна відповідь сервера (" + calText.slice(0, 120) + ")";
+          payBtn.disabled = false;
+          return;
         }
+
+        localStorage.setItem(ACTIVE_BOOKING_STORAGE_KEY, JSON.stringify({
+          eventId: calData.eventId,
+          hall: selectedHall,
+          hall_title: calData.hall_title || selectedHallTitle,
+          date: calData.date || formatDisplayDate(dateVal),
+          start_time: calData.start_time || formatTimeFromFloat(startVal),
+          end_time: calData.end_time || formatTimeFromFloat(endVal),
+          total_price: calData.total_price !== undefined ? calData.total_price : pricing.total,
+          address: calData.address || "",
+          maps_url: calData.maps_url || "",
+          client_name: nameVal,
+          client_phone: phoneVal
+        }));
+        renderActiveBookingCard();
 
         const paymentComment = "RAYS " + selectedHallTitle + " " + formatDisplayDate(dateVal) + " " + formatTimeFromFloat(startVal) + "-" + formatTimeFromFloat(endVal) + " (" + nameVal + ")";
         const paymentUrl = buildMonobankPaymentUrl(pricing.total, paymentComment);
