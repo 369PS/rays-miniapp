@@ -354,9 +354,24 @@
       text-overflow: ellipsis;
     }
 
+    .price-preview .amount-group {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+
+    .price-old {
+      color: var(--muted);
+      text-decoration: line-through;
+      font-size: 12px;
+      font-weight: 300;
+    }
+
     .price-preview .amount {
       font-size: 15px;
       font-weight: 400;
+      color: var(--text);
       flex-shrink: 0;
     }
 
@@ -468,6 +483,14 @@
       font-weight: 400;
       display: flex;
       justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .summary-total-values {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 8px;
     }
 
     .step { display: none; }
@@ -548,7 +571,10 @@
 
         <div class="price-preview" id="pricePreview">
           <span class="rate-compact" id="rateDetails">1–2 год: 1 100 грн/год</span>
-          <span class="amount" id="totalAmountPreview">1 100 грн</span>
+          <span class="amount-group">
+            <span class="price-old" id="oldAmountPreview" style="display:none;"></span>
+            <span class="amount" id="totalAmountPreview">1 100 грн</span>
+          </span>
         </div>
         <div class="hint-note">
           1–2 год: 1 100 грн/год; 3–4 год: 1 000 грн/год; 5+ год: 900 грн/год<br>
@@ -557,7 +583,7 @@
       </div>
 
       <button type="button" class="btn-primary" id="toStep2Btn">Забронювати</button>
-      <a class="btn-secondary" id="adminContactBtn" href="https://t.me/paeta_sergey" target="_blank" rel="noopener noreferrer">Зв'язатися з адміністратором</a>
+      <a class="btn-secondary" id="adminContactBtn" href="https://t.me/tiasko_yulia" target="_blank" rel="noopener noreferrer">Зв'язатися з адміністратором</a>
       <div class="status" id="status1"></div>
     </div>
 
@@ -613,7 +639,7 @@
 
     const AVAILABILITY_URL = "https://script.google.com/macros/s/AKfycbz9qTGcxB4FaH3qRj9qRjFWHiv10MsjgpOx1aw1J5QHzxrS8x0ccHE_KK3eKiFILfdicw/exec";
     const MONOBANK_JAR_URL = "https://send.monobank.ua/8r3ncCu1DP";
-    const ADMIN_TELEGRAM_URL = "https://t.me/paeta_sergey";
+    const ADMIN_TELEGRAM_URL = "https://t.me/tiasko_yulia";
     const ACTIVE_BOOKING_STORAGE_KEY = "rays_active_booking_v1";
 
     const CYCLORAMA_IMG = "";
@@ -623,6 +649,7 @@
     const CLOSE_HOUR = 21;
     const STEP_HOURS = 0.5;
     const MIN_BOOKING_HOURS = 1.0;
+    const STANDARD_HOURLY_RATE = 1100;
 
     let selectedHall = "cyclorama";
     let selectedHallTitle = "Зал 1 — Циклорама";
@@ -642,6 +669,7 @@
     const endSelect = document.getElementById("endSelect");
     const timeTableEl = document.getElementById("timeTable");
     const rateDetailsEl = document.getElementById("rateDetails");
+    const oldAmountPreviewEl = document.getElementById("oldAmountPreview");
     const totalAmountPreviewEl = document.getElementById("totalAmountPreview");
     const status1 = document.getElementById("status1");
     const status2 = document.getElementById("status2");
@@ -714,8 +742,10 @@
             start_time: booking.start_time,
             end_time: booking.end_time,
             client_name: booking.client_name,
+            client_phone: booking.client_phone || clientPhoneInput.value.trim(),
             tg_chat_id: tgUser ? tgUser.id : null,
-            tg_user_id: tgUser ? tgUser.id : null
+            tg_user_id: tgUser ? tgUser.id : null,
+            tg_username: tgUser ? tgUser.username : null
           })
         });
         const data = await res.json();
@@ -792,6 +822,7 @@
       const h = Math.max(MIN_BOOKING_HOURS, Number(hours) || 1);
       const baseRate = getBaseHourlyRate(h);
       const baseCost = baseRate * h;
+      const fullNoTierCost = STANDARD_HOURLY_RATE * h;
 
       const guests = Math.max(1, parseInt(guestsSelect.value, 10) || 1);
       const extraGuests = Math.max(0, guests - 5);
@@ -814,12 +845,16 @@
       }
 
       const discountAmount = Math.round(baseCost * (appliedPercent / 100));
-      const total = Math.max(0, baseCost - discountAmount + extraGuestsCost);
+      const subtotalWithGuests = baseCost + extraGuestsCost;
+      const fullWithGuestsBeforeDiscount = fullNoTierCost + extraGuestsCost;
+      const total = Math.max(0, subtotalWithGuests - discountAmount);
+      const hasAnySavings = total < fullWithGuestsBeforeDiscount;
 
       return {
         hours: h,
         baseRate: baseRate,
         baseCost: baseCost,
+        fullNoTierCost: fullNoTierCost,
         guests: guests,
         extraGuests: extraGuests,
         extraGuestsCost: extraGuestsCost,
@@ -827,6 +862,9 @@
         discountAmount: discountAmount,
         discountLabel: discountLabel,
         discountWarning: discountWarning,
+        subtotalWithGuests: subtotalWithGuests,
+        fullWithGuestsBeforeDiscount: fullWithGuestsBeforeDiscount,
+        hasAnySavings: hasAnySavings,
         total: total
       };
     }
@@ -837,8 +875,20 @@
         ? (range.endVal - range.startVal)
         : 1;
       const rate = getBaseHourlyRate(hours);
+      const currentCost = rate * hours;
+      const fullCost = STANDARD_HOURLY_RATE * hours;
+
       rateDetailsEl.textContent = getTierLabelCompact(hours);
-      totalAmountPreviewEl.textContent = formatMoney(rate * hours);
+
+      if (hours >= 3 && currentCost < fullCost) {
+        oldAmountPreviewEl.textContent = formatMoney(fullCost);
+        oldAmountPreviewEl.style.display = "inline";
+      } else {
+        oldAmountPreviewEl.textContent = "";
+        oldAmountPreviewEl.style.display = "none";
+      }
+
+      totalAmountPreviewEl.textContent = formatMoney(currentCost);
     }
 
     function renderStep2Summary() {
@@ -859,16 +909,26 @@
         html += "<div>Доплата за гостей (+" + price.extraGuests + " понад 5): +" + formatMoney(price.extraGuestsCost) + "</div>";
       }
 
-      html += "<div>Тариф: " + formatMoney(price.baseRate) + "/год × " + hours + " год = " + formatMoney(price.baseCost) + "</div>";
+      if (hours >= 3) {
+        html += "<div>Тариф: <span class='price-old'>" + formatMoney(price.fullNoTierCost) + "</span> " + formatMoney(price.baseRate) + "/год × " + hours + " год = " + formatMoney(price.baseCost) + "</div>";
+      } else {
+        html += "<div>Тариф: " + formatMoney(price.baseRate) + "/год × " + hours + " год = " + formatMoney(price.baseCost) + "</div>";
+      }
 
       if (price.appliedPercent > 0) {
         html += "<div>Знижка (" + price.appliedPercent + "%): −" + formatMoney(price.discountAmount) + "</div>";
       }
 
-      html += "<div class='summary-total'><span>До сплати:</span><strong>" + formatMoney(price.total) + "</strong></div>";
+      const oldTotalHtml = price.hasAnySavings
+        ? "<span class='price-old'>" + formatMoney(price.fullWithGuestsBeforeDiscount) + "</span>"
+        : "";
+
+      html += "<div class='summary-total'><span>До сплати:</span><span class='summary-total-values'>" + oldTotalHtml + "<strong>" + formatMoney(price.total) + "</strong></span></div>";
 
       summaryBoxStep2.innerHTML = html;
-      payBtn.textContent = "Сплатити · " + formatMoney(price.total);
+      payBtn.textContent = price.hasAnySavings
+        ? "Сплатити · " + formatMoney(price.total) + " (замість " + formatMoney(price.fullWithGuestsBeforeDiscount) + ")"
+        : "Сплатити · " + formatMoney(price.total);
     }
 
     function formatTimeFromFloat(val) {
@@ -1307,7 +1367,8 @@
             total_price: calData.total_price !== undefined ? calData.total_price : pricing.total,
             address: calData.address || "",
             maps_url: calData.maps_url || "",
-            client_name: nameVal
+            client_name: nameVal,
+            client_phone: phoneVal
           }));
           renderActiveBookingCard();
         }
